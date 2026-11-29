@@ -15,6 +15,11 @@ on:
 permissions:
   contents: read
 env:
+  VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+  VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+  VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+  VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+  VITE_IREX_NEWS_URL: ${{ vars.VITE_IREX_NEWS_URL }}
   SIGNED: ${{ github.ref_type == 'tag' || inputs.signed }}
   IREX_BUILD_NUMBER: ${{ github.run_number }}
   MANUAL_VERSION: ${{ inputs.version }}
@@ -39,6 +44,14 @@ jobs:
           java-version: '21'
       - uses: android-actions/setup-android@v3
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Restore Firebase native configuration
+        env:
+          ANDROID_CONFIG: ${{ secrets.FIREBASE_ANDROID_CONFIG_BASE64 }}
+        run: |
+          if [[ -n "$ANDROID_CONFIG" ]]; then
+            printf '%s' "$ANDROID_CONFIG" | base64 --decode > android/app/google-services.json
+          fi
+      - run: python3 scripts/refresh-news.py
       - run: npm ci && npm run lint && npm test && npm run native:android
       - name: Build and test Android
         run: |
@@ -88,6 +101,14 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: i-rex/package-lock.json
+      - name: Restore Firebase native configuration
+        env:
+          IOS_CONFIG: ${{ secrets.FIREBASE_IOS_CONFIG_BASE64 }}
+        run: |
+          if [[ -n "$IOS_CONFIG" ]]; then
+            printf '%s' "$IOS_CONFIG" | base64 -D > ios/App/App/GoogleService-Info.plist
+          fi
+      - run: python3 scripts/refresh-news.py
       - run: npm ci && npm run lint && npm test && npm run native:ios
       - name: Build iOS simulator app
         if: env.SIGNED != 'true'

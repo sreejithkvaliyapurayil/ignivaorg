@@ -1,4 +1,8 @@
 import './style.css';
+import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, watchInfrastructure } from './account';
+import type { Account, Infrastructure } from './account';
+import { readNews } from './news';
+import type { Headline } from './news';
 import { findOffering, offerings } from './catalog';
 import { limits, notice, quote, remaining, structureNames } from './domain';
 import type { Offering, Order, Structure, Tier } from './domain';
@@ -19,6 +23,12 @@ const field = (label: string, name: string, values: string) =>
 const heading = (eyebrow: string, title: string, subtitle: string) =>
   `<header class="section-head"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${subtitle}</p></header>`;
 let receipt: Order | undefined;
+let account: Account | null = null;
+let infrastructure: Infrastructure[] = [];
+let catalogUnavailable = false;
+let disposeNews: (() => void) | undefined;
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
 
 function card(offer: Offering) {
   const funded = 100 * (offer.raise - remaining(offer, gateway.read())) / offer.raise;
@@ -43,7 +53,8 @@ function marketplace() {
       ${field('Tenure at most', 'tenure', option('', 'Any tenure') + [48, 60, 72, 84].map(v => option(String(v), v + ' months')).join(''))}
       ${field('Lock-in at most', 'lock', option('', 'Any lock-in') + [18, 24, 36].map(v => option(String(v), v + ' months')).join(''))}
       ${field('Funding progress at least', 'funded', option('', 'Any progress') + [25, 50, 75].map(v => option(String(v), v + '%')).join(''))}
-    </form><p role="status" id="result-count"></p><div id="cards" class="cards"></div>`;
+    </form><p role="status" id="result-count"></p><div id="cards" class="cards"></div>
+    <div id="additional-assets" class="cards"></div><p id="catalog-status" role="status"></p>`;
   const filters = main.querySelector<HTMLFormElement>('#filters')!;
   function filter() {
     const values = new FormData(filters);
@@ -59,8 +70,14 @@ function marketplace() {
       100 * (o.raise - remaining(o, state)) / o.raise >= Number(values.get('funded')));
     main.querySelector('#result-count')!.textContent = `${results.length} simulated offerings`;
     main.querySelector('#cards')!.innerHTML = results.map(card).join('');
+    const showListings = [...values.values()].every(value => value === '');
+    main.querySelector('#additional-assets')!.innerHTML = showListings ? dynamicAssets(infrastructure) : '';
+    main.querySelector('#catalog-status')!.textContent = catalogUnavailable ? 'Additional infrastructure listings are temporarily unavailable.' : '';
+    main.querySelector('#result-count')!.textContent += showListings && infrastructure.length
+      ? ` · ${infrastructure.length} informational listings` : '';
   }
   filters.addEventListener('change', filter);
+  filters.addEventListener('catalog-update', filter);
   filter();
 }
 
@@ -101,7 +118,8 @@ function deal(offer: Offering) {
   const estimate = main.querySelector('#estimate')!;
   const error = main.querySelector('#order-error')!;
   const confirmation = main.querySelector<HTMLFieldSetElement>('#confirmation')!;
-  const identifier = crypto.randomUUID();
+  const identifier = Array.from(crypto.getRandomValues(new Uint8Array(16)), value =>
+    value.toString(16).padStart(2, '0')).join('');
   const updateQuote = () => {
     try {
       const result = quote(offer, Number(new FormData(form).get('amount')));
@@ -218,7 +236,150 @@ function settings() {
   });
 }
 
+function dynamicAssets(items: Infrastructure[]) {
+  return items.map(item => `<article class="panel"><p class="eyebrow">${escapeHtml(item.category)} · ${escapeHtml(item.location)}</p>
+    <h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.summary)}</p></article>`).join('');
+}
+
+function accountView() {
+  main.innerHTML = heading('I-REX', 'Your account', 'Sign in with your Google account to access your I-REX profile.') +
+    `<section class="panel account-panel">
+    ${account ? `<h2>${escapeHtml(account.name)}</h2><p>${escapeHtml(account.email)}</p><button id="google-out">Sign out</button>`
+      : `<h2>Sign in to I-REX</h2><button id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
+       ${googleConfigured ? '' : '<p>Google sign-in is awaiting configuration. You can explore the sandbox now.</p>'}`}
+    <p id="account-status" role="status"></p>
+    <div class="account-menu"><a href="#portfolio">Portfolio &amp; statements</a>
+      <a href="#sandbox">Sandbox settings</a>
+      ${account?.admin ? '<a href="#admin">Infrastructure admin console</a>' : ''}</div></section>`;
+  for (const [selector, action] of [['#google-in', signIn], ['#google-out', signOut]] as const) {
+    const button = main.querySelector<HTMLButtonElement>(selector);
+    const status = main.querySelector('#account-status')!;
+    button?.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = 'Connecting…';
+      try { await action(); }
+      catch (error) {
+        const code = (error as { code?: string }).code;
+        status.textContent = code === 'auth/popup-blocked'
+          ? 'Allow pop-ups in Safari or your browser, then try again.'
+          : code === 'auth/unauthorized-domain'
+            ? 'This site address is not enabled for Google sign-in.'
+            : 'Google sign-in or sign-out could not complete. Please try again.';
+      } finally { button.disabled = false; }
+    });
+  }
+}
+
+function adminView() {
+  main.innerHTML = heading('CATALOG MANAGEMENT', 'Infrastructure admin', 'Publish an infrastructure listing to the I-REX catalog.');
+  if (!account?.admin) {
+    main.innerHTML += '<p>This page requires an authorised administrator.</p><a class="button" href="#account">Go to account</a>';
+    return;
+  }
+  main.innerHTML += `<section class="panel account-panel"><form class="admin-form" id="admin-form">
+    <label>Property name<input name="name" required maxlength="100"></label>
+    <label>Asset class<input name="category" required maxlength="60"></label>
+    <label>Location<input name="location" required maxlength="100"></label>
+    <label>Property summary<textarea name="summary" required maxlength="500"></textarea></label>
+    <p class="news-status">This publishes an informational listing to all visitors.</p>
+    <button type="submit">Publish infrastructure listing</button><p id="admin-status" role="status"></p></form></section>`;
+  const form = main.querySelector<HTMLFormElement>('#admin-form')!;
+  const button = form.querySelector('button')!;
+  const status = main.querySelector('#admin-status')!;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    button.disabled = true;
+    status.textContent = 'Publishing…';
+    try {
+      await addInfrastructure({
+        name: String(data.get('name')), category: String(data.get('category')),
+        location: String(data.get('location')), summary: String(data.get('summary')),
+      });
+      form.reset();
+      status.textContent = 'Infrastructure listing published.';
+    } catch { status.textContent = 'Unable to publish. Check your admin access and complete all fields.'; }
+    finally { button.disabled = false; }
+  });
+}
+
+function mountNews(limit?: number) {
+  const list = main.querySelector<HTMLElement>('[data-news-list]')!;
+  const status = main.querySelector<HTMLElement>('[data-news-status]')!;
+  const controller = new AbortController();
+  const button = main.querySelector<HTMLButtonElement>('[data-news-toggle]');
+  let articles: Headline[] = [];
+  let index = 0;
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let requestPending = false;
+  const display = () => {
+    if (!articles.length) {
+      list.replaceChildren();
+      status.textContent = 'Headlines are temporarily unavailable.';
+      if (button) button.hidden = true;
+      return;
+    }
+    status.textContent = '';
+    const visible = limit ? Array.from({ length: Math.min(limit, articles.length) }, (_, offset) =>
+      articles[(index + offset) % articles.length]) : articles;
+    list.replaceChildren(...visible.map(item => {
+      const card = document.createElement('article');
+      card.className = 'news-item';
+      const byline = document.createElement('small');
+      byline.textContent = item.publisher + ' · ' + new Date(item.publishedAt).toLocaleDateString('en-IN');
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      link.textContent = item.title;
+      card.append(byline, link);
+      return card;
+    }));
+    if (button) {
+      button.hidden = articles.length <= (limit ?? articles.length);
+      button.textContent = paused ? 'Resume rotation' : 'Pause rotation';
+    }
+  };
+  const refresh = async () => {
+    if (requestPending) return;
+    requestPending = true;
+    try {
+      articles = await readNews(controller.signal);
+      if (!list.contains(document.activeElement)) display();
+    } catch {
+      if (!controller.signal.aborted && !articles.length) display();
+    } finally { requestPending = false; }
+  };
+  button?.addEventListener('click', () => { paused = !paused; display(); });
+  const rotation = limit ? window.setInterval(() => {
+    if (paused || articles.length <= limit || list.matches(':hover') || list.contains(document.activeElement)) return;
+    index = (index + 1) % articles.length;
+    display();
+  }, 9000) : undefined;
+  const refreshTimer = window.setInterval(() => { void refresh(); }, 5 * 60_000);
+  void refresh();
+  return () => { controller.abort(); window.clearInterval(rotation); window.clearInterval(refreshTimer); };
+}
+
+function home() {
+  main.innerHTML = landing + `<div class="home-links">
+    <a href="#market"><span aria-hidden="true">▦</span>Infrastructure</a>
+    <a href="#portfolio"><span aria-hidden="true">◫</span>Portfolio</a>
+    <a href="#news"><span aria-hidden="true">≋</span>AI &amp; Robotics</a>
+    <a href="#sandbox"><span aria-hidden="true">▷</span>Sandbox</a></div>
+    <section><div class="dashboard-heading"><h2>IGNIVA infrastructure</h2><a class="text-link" href="#market">View all ↗</a></div>
+    ${risk}<div class="cards dashboard-cards">${offerings.map(card).join('')}</div></section>
+    <section><div class="dashboard-heading"><h2>AI &amp; Robotics News</h2><a class="text-link" href="#news">All headlines ↗</a></div>
+    <p class="news-status" data-news-status>Loading headlines…</p><div class="news-list" data-news-list></div>
+    <p><button type="button" data-news-toggle hidden>Pause rotation</button></p></section>
+    <section class="section-head"><p class="eyebrow">THE NAME</p><h2>I-REX</h2>
+    <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Realestate</span></div><div><strong>X</strong> <span>Exchange</span></div></div></section>`;
+  disposeNews = mountNews(3);
+}
+
 function render() {
+  disposeNews?.();
+  disposeNews = undefined;
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   const state = gateway.read();
   document.querySelector('.environment')!.textContent = state.active ? 'Sandbox on' : 'Browse mode';
@@ -230,16 +391,20 @@ function render() {
   else if (page === 'deal' && offerings.some(offer => offer.id === id)) deal(findOffering(id));
   else if (page === 'portfolio') portfolio();
   else if (page === 'sandbox') settings();
+  else if (page === 'account') accountView();
+  else if (page === 'admin') adminView();
+  else if (page === 'news') {
+    main.innerHTML = heading('HEADLINES', 'AI &amp; Robotics News', 'Recent reporting from BBC News, TechCrunch, The Verge and WIRED.') +
+      '<p class="news-status" data-news-status>Loading headlines…</p><div class="news-list" data-news-list></div>';
+    disposeNews = mountNews();
+  }
   else if (page === 'receipt' && receipt && state.active && limits[state.tier]) {
     main.innerHTML = heading('SANDBOX RECEIPT', 'Allocation recorded', findOffering(receipt.offeringId).name) + risk +
       `<section class="panel"><p class="receipt-id">${receipt.id}</p><dl class="metrics">${metric('Allocation', money(receipt.amount))}
       ${metric('Demo units', String(receipt.units))}${metric('Simulated fee', money(receipt.fee))}
       ${metric('Acknowledged terms', receipt.terms)}</dl><a class="button" href="#portfolio">View portfolio</a></section>`;
   } else if (page === 'receipt') portfolio();
-  else main.innerHTML = landing + `<section class="section-head"><p class="eyebrow">THE NAME</p><h2>I-REX</h2>
-    <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Realestate</span></div><div><strong>X</strong> <span>Exchange</span></div></div>
-    <p>I-REX brings IGNIVA’s commercial property and infrastructure sectors into an interactive sandbox for fractional tokenisation and LLP participation.</p>
-    <div class="cards">${offerings.slice(0, 3).map(card).join('')}</div></section>` + risk;
+  else home();
 }
 
 window.addEventListener('hashchange', () => {
@@ -249,3 +414,16 @@ window.addEventListener('hashchange', () => {
   main.focus({ preventScroll: true });
 });
 render();
+
+watchAccount(profile => {
+  account = profile;
+  if (['#account', '#admin'].includes(location.hash)) render();
+});
+watchInfrastructure(items => {
+  catalogUnavailable = false;
+  infrastructure = items;
+  main.querySelector('#filters')?.dispatchEvent(new Event('catalog-update'));
+}, () => {
+  catalogUnavailable = true;
+  main.querySelector('#filters')?.dispatchEvent(new Event('catalog-update'));
+});

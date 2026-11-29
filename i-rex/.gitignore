@@ -4,3 +4,7 @@ dist/
 *.p12
 *.mobileprovision
 AuthKey_*.p8
+.env.local
+.env.*.local
+google-services.json
+GoogleService-Info.plist

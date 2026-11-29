@@ -1,4 +1,4 @@
-import { findOffering } from './catalog';
+import { findOffering, offerings } from './catalog';
 import { emptyState, periods, placeOrder, quote } from './domain';
 import type { SandboxGateway, SandboxState } from './domain';
 
@@ -19,6 +19,7 @@ export function makeSandbox(storage: Pick<Storage, 'getItem' | 'setItem'>): Sand
     },
     subscribe(request) {
       const state = read();
+      if (!offerings.some(offer => offer.id === request.offeringId)) throw new Error('Offering unavailable.');
       const order = placeOrder(state, findOffering(request.offeringId), request, new Date().toISOString());
       if (!state.orders.some(item => item.id === order.id)) save({ ...state, orders: [...state.orders, order] });
       return order;
