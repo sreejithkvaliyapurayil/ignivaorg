@@ -14,7 +14,8 @@ const gateway = makeSandbox(localStorage);
 const money = (amount: number) => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 0,
 }).format(amount);
-const asset = (name: string) => import.meta.env.BASE_URL + 'media/' + name;
+const media = new URL(import.meta.env.BASE_URL + 'media/', document.baseURI);
+const asset = (name: string) => new URL(name, media).href;
 const risk = `<aside class="risk"><strong>Simulation and risk disclosure</strong><p>${notice}</p></aside>`;
 const metric = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 const option = (value: string, caption = value) => `<option value="${value}">${caption}</option>`;

@@ -8,7 +8,7 @@ export interface CatalogOffering extends Offering {
 
 export const offerings: CatalogOffering[] = [
   { id: 'logistics', name: 'IGNIVA Logistics Hub', category: 'Logistics', location: 'Calicut, Kerala',
-    image: 'whirlpool-warehouse.webp', structure: 'token', valuation: 440_000_000, raise: 95_000_000,
+    image: 'https://www.ignivagroup.com/assets/showcase/myg.webp', structure: 'token', valuation: 440_000_000, raise: 95_000_000,
     photos: [
       ['showcase/myg.webp', 'myG warehouse at dusk · Visualisation'],
       ['showcase/whirlpool.webp', 'Whirlpool warehouse at golden hour · Visualisation'],
