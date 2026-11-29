@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">I-REX</string>
+    <string name="title_activity_main">I-REX</string>
+    <string name="package_name">com.ignivagroup.irex</string>
+    <string name="custom_url_scheme">com.ignivagroup.irex</string>
+</resources>

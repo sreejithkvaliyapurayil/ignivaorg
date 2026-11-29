@@ -1,0 +1,63 @@
+name: I-REX Web deployment
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: ire-x-web-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: i-rex
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: i-rex/package-lock.json
+      - run: npm ci
+      - run: npm run lint && npm test && npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i-rex-deploy
+          path: i-rex/dist
+          if-no-files-found: error
+  deploy:
+    needs: build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'push' && 'irex-production' || 'irex-preview' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: i-rex-deploy
+          path: dist
+      - name: Deploy static output to Cloudflare Pages
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          DEPLOY_BRANCH: ${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$PROJECT" ]]; then
+            echo '::warning::Configure Cloudflare Pages credentials to deploy. The web artifact is available from this run.'
+            exit 0
+          fi
+          npx --yes wrangler@4.95.0 pages deploy dist --project-name "$PROJECT" --branch "$DEPLOY_BRANCH" --commit-hash "$GITHUB_SHA" 2>&1 | tee deploy.log
+          url="$(grep -Eo 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | head -1)"
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+          printf 'I-REX deployment: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
