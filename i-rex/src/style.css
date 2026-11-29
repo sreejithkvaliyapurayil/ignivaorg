@@ -186,3 +186,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 @media (max-width: 640px) {
   .investment-home { grid-template-columns: 1fr; text-align: center; }
 }
+
+.environment[hidden] { display: none; }
+.footer-name { flex-basis: 100%; text-align: center; }

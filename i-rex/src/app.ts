@@ -157,7 +157,7 @@ function deal(offer: CatalogOffering) {
     <form id="allocation">
       <label>Allocation amount (INR)<input type="number" name="amount" required min="${offer.minimum}" step="${offer.unitPrice}" max="${offer.raise}" value="${offer.minimum}"></label>
       <div id="estimate" aria-live="polite"></div>
-      <fieldset id="eligibility"><legend>1. Demo eligibility</legend><p>${state.active ? state.tier + ' · ' + (limits[state.tier] ? 'Demo KYC verified' : 'Demo KYC pending') : 'Browse mode'} · <a href="#sandbox">Manage sandbox tier</a></p></fieldset>
+      <fieldset id="eligibility"><legend>1. Demo eligibility</legend><p>${state.active ? state.tier + ' · ' + (limits[state.tier] ? 'Demo KYC verified' : 'Demo KYC pending') : 'Sandbox off'} · <a href="#sandbox">Manage sandbox tier</a></p></fieldset>
       <button type="button" id="review">Review allocation</button>
       <fieldset id="confirmation" hidden><legend>2. Structure and terms</legend>
         ${field('Participation structure', 'structure', option('', 'Select structure') + option(offer.structure, structureNames[offer.structure]))}
@@ -487,7 +487,7 @@ function mountNews() {
 
 function dashboard() {
   const homeHero = account ? `<section class="investment-home"><div>
-    <p class="eyebrow">Igniva Real Estate Exchange Limited</p><h1>${investmentHeadline}</h1>
+    <h1>${investmentHeadline}</h1>
     <p>${investmentCaption}</p><a class="button" href="#market">Explore assets ↗</a></div>
     ${propertyIllustration}</section>` : landing;
   main.innerHTML = homeHero + `<div class="home-links">
@@ -514,7 +514,7 @@ function render() {
   const showingOnboarding = Boolean(needsOnboarding && !['terms', 'privacy'].includes(page));
   document.body.classList.toggle('entry-screen', entryScreen || showingOnboarding);
   const state = gateway.read();
-  document.querySelector('.environment')!.textContent = state.active ? 'Sandbox on' : 'Browse mode';
+  document.querySelector<HTMLElement>('.environment')!.hidden = !state.active;
   document.querySelectorAll('nav a').forEach(a => {
     if (a.getAttribute('href') === '#' + page || (page === 'home' && a.getAttribute('href') === '#dashboard')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
