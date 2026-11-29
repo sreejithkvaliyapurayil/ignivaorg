@@ -1,6 +1,6 @@
 import './style.css';
-import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount } from './account';
-import type { Account } from './account';
+import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, watchInfrastructure } from './account';
+import type { Account, Infrastructure } from './account';
 import { readNews } from './news';
 import { findOffering, offerings } from './catalog';
 import { limits, notice, quote, remaining, structureNames } from './domain';
@@ -23,6 +23,8 @@ const heading = (eyebrow: string, title: string, subtitle: string) =>
   `<header class="section-head"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${subtitle}</p></header>`;
 let receipt: Order | undefined;
 let account: Account | null = null;
+let infrastructure: Infrastructure[] = [];
+let catalogUnavailable = false;
 let disposeNews: (() => void) | undefined;
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
@@ -40,7 +42,19 @@ function card(offer: Offering) {
 }
 
 function marketplace() {
-  main.innerHTML = '<header class="section-head"><p>Compare commercial asset classes and participation structures.</p></header>' + risk;
+  main.innerHTML = '<header class="section-head"><p class="eyebrow">SIMULATED OFFERINGS</p><p>Compare commercial asset classes and participation structures.</p></header>' + risk +
+    `<p role="status" id="result-count"></p><div class="cards">${offerings.map(card).join('')}</div>
+    <div id="additional-assets" class="cards"></div><p id="catalog-status" role="status"></p>`;
+  updateMarketplaceListings();
+}
+
+function updateMarketplaceListings() {
+  const count = main.querySelector('#result-count');
+  if (!count) return;
+  count.textContent = `${offerings.length} simulated offerings` +
+    (infrastructure.length ? ` · ${infrastructure.length} informational listings` : '');
+  main.querySelector('#additional-assets')!.innerHTML = dynamicAssets(infrastructure);
+  main.querySelector('#catalog-status')!.textContent = catalogUnavailable ? 'Additional infrastructure listings are temporarily unavailable.' : '';
 }
 
 function deal(offer: Offering) {
@@ -196,6 +210,11 @@ function settings() {
   dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'reset') { gateway.reset(); receipt = undefined; settings(); main.querySelector<HTMLElement>('#reset')?.focus(); }
   });
+}
+
+function dynamicAssets(items: Infrastructure[]) {
+  return items.map(item => `<article class="panel"><p class="eyebrow">${escapeHtml(item.category)} · ${escapeHtml(item.location)}</p>
+    <h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.summary)}</p></article>`).join('');
 }
 
 function accountView() {
@@ -434,4 +453,12 @@ render();
 watchAccount(profile => {
   account = profile;
   if (['', '#home', '#account', '#admin'].includes(location.hash)) render();
+});
+watchInfrastructure(items => {
+  catalogUnavailable = false;
+  infrastructure = items;
+  updateMarketplaceListings();
+}, () => {
+  catalogUnavailable = true;
+  updateMarketplaceListings();
 });
