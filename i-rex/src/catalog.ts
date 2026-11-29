@@ -8,15 +8,15 @@ export interface CatalogOffering extends Offering {
 
 export const offerings: CatalogOffering[] = [
   { id: 'technology', name: 'IGNIVA Tech Island', category: 'Technology & Retail', location: 'Kochi, Kerala',
-    image: 'tech-island-hero.webp', structure: 'llp', valuation: 900_000_000, raise: 180_000_000,
+    image: 'tech-island-hero.webp', structure: 'llp', valuation: 1_500_000_000, raise: 300_000_000,
     photos: [
       ['tech-island-hero.webp', 'Proposed technology campus entrance · Visualisation'],
       ['workspace.webp', 'Proposed workspace · Visualisation'],
       ['showcase/ai-it-park-arena.webp', 'Proposed campus and play arena · Visualisation'],
       ['showcase/ai-it-park-waterfront-recreation.webp', 'Proposed waterfront recreation area · Visualisation'],
     ],
-    funded: 52_000_000, unitPrice: 50_000, minimum: 500_000, yieldBps: 1100, frequency: 'Annual',
-    tenure: 84, lockIn: 36, description: 'A development-stage campus scenario with workspace, retail and infrastructure assumptions.' },
+    funded: 102_000_000, unitPrice: 500_000, minimum: 500_000, yieldBps: 2000, yieldRange: [1600, 2400], frequency: 'Monthly',
+    tenure: 36, lockIn: 36, description: 'A development-stage campus scenario with workspace, retail and infrastructure assumptions.' },
   { id: 'logistics', name: 'IGNIVA Logistics Hub', category: 'Logistics', location: 'Calicut, Kerala',
     image: 'https://www.ignivagroup.com/assets/showcase/myg.webp', structure: 'token', valuation: 440_000_000, raise: 95_000_000,
     photos: [
@@ -25,8 +25,11 @@ export const offerings: CatalogOffering[] = [
       ['showcase/logistics-rear-myg.webp', 'myG rear loading yard · Visualisation'],
       ['showcase/logistics-rear-whirlpool.webp', 'Whirlpool rear loading yard · Visualisation'],
     ],
-    funded: 42_000_000, unitPrice: 10_000, minimum: 100_000, yieldBps: 875, frequency: 'Monthly',
+    funded: 42_000_000, unitPrice: 10_000, minimum: 100_000, yieldBps: 1300, yieldRange: [1100, 1500], frequency: 'Monthly',
     tenure: 48, lockIn: 18, description: 'A warehouse leasing scenario with multi-tenant logistics and distribution space.' },
+];
+
+const archived: CatalogOffering[] = [
   { id: 'hotel', name: 'IGNIVA Airport Hotel', category: 'Hospitality', location: 'Calicut Airport, Kerala',
     image: 'airport-hotel.webp', structure: 'llp', valuation: 320_000_000, raise: 60_000_000,
     photos: [
@@ -37,9 +40,6 @@ export const offerings: CatalogOffering[] = [
     ],
     funded: 21_000_000, unitPrice: 20_000, minimum: 200_000, yieldBps: 950, frequency: 'Quarterly',
     tenure: 72, lockIn: 36, description: 'A hotel operating scenario with room revenue and commercial facilities assumptions.' },
-];
-
-const archived: CatalogOffering[] = [
   { id: 'trade', name: 'Harbour Exhibition Centre', category: 'Trade & Convention', location: 'Kochi, Kerala',
     image: 'cochin-convention.webp', structure: 'llp', valuation: 680_000_000, raise: 120_000_000,
     photos: [

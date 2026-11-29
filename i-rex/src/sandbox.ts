@@ -1,5 +1,5 @@
 import { findOffering, offerings } from './catalog';
-import { emptyState, periods, placeOrder, quote } from './domain';
+import { emptyState, periods, placeOrder, distributionScenarios } from './domain';
 import type { SandboxGateway, SandboxState } from './domain';
 
 export function makeSandbox(storage: Pick<Storage, 'getItem' | 'setItem'>): SandboxGateway {
@@ -34,7 +34,7 @@ export function makeSandbox(storage: Pick<Storage, 'getItem' | 'setItem'>): Sand
         const interval = 12 / periods[offer.frequency];
         const age = period - order.startedMonth;
         if (age > offer.tenure || age % interval !== 0) return [];
-        return [{ orderId: order.id, period, amount: quote(offer, order.amount).scenarios[1], date }];
+        return [{ orderId: order.id, period, amount: distributionScenarios(offer, order.amount)[1], date }];
       });
       save({ ...state, period, distributions: [...state.distributions, ...distributions] });
     },

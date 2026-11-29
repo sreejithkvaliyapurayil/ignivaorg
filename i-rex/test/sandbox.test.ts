@@ -12,14 +12,14 @@ function fixture() {
   });
 }
 
-const request = { id: 'demo-1', offeringId: 'hotel', structure: 'llp', amount: 200000, acknowledged: true } as const;
+const request = { id: 'demo-1', offeringId: 'technology', structure: 'llp', amount: 500000, acknowledged: true } as const;
 
-test('quote calculates unit count, fee and quarterly scenarios', () => {
-  const offer = findOffering('hotel');
-  const result = quote(offer, 200000);
-  assert.equal(result.units, 10);
-  assert.equal(result.fee, 2000);
-  assert.equal(result.scenarios[1], 4750);
+test('quote calculates unit count, fee and monthly scenarios', () => {
+  const offer = findOffering('technology');
+  const result = quote(offer, 500000);
+  assert.equal(result.units, 1);
+  assert.equal(result.fee, 500);
+  assert.deepEqual(result.scenarios, [6667, 8333, 10000]);
   assert.throws(() => quote(offer, 200001));
   assert.throws(() => quote(offer, Infinity));
 });
@@ -32,7 +32,7 @@ test('allocation enforces mode, KYC, tier, structure, acknowledgement and idempo
   app.setTier('Verified');
   assert.throws(() => app.subscribe({ ...request, acknowledged: false }));
   assert.throws(() => app.subscribe({ ...request, structure: 'token' }));
-  assert.throws(() => app.subscribe({ ...request, amount: 5_020_000 }));
+  assert.throws(() => app.subscribe({ ...request, amount: 5_500_000 }));
   const receipt = app.subscribe(request);
   assert.deepEqual(app.subscribe(request), receipt);
   assert.equal(app.read().orders.length, 1);
@@ -48,8 +48,7 @@ test('payout schedule is relative to allocation date and reset clears ledger', (
   app.subscribe({ ...request, id: 'monthly', offeringId: 'logistics', structure: 'token', amount: 100000 });
   app.distribute();
   app.subscribe(request);
-  app.distribute();
-  app.distribute();
+  assert.throws(() => app.subscribe({ ...request, offeringId: 'hotel' }), /unavailable/);
   assert.equal(app.read().distributions.filter(row => row.orderId === request.id).length, 0);
   app.distribute();
   assert.equal(app.read().distributions.filter(row => row.orderId === request.id).length, 1);
@@ -61,5 +60,5 @@ test('allocation rejects orders above remaining offering capacity', () => {
   const app = fixture();
   app.setMode(true);
   app.setTier('Institutional');
-  assert.throws(() => app.subscribe({ ...request, amount: 39_020_000 }), /capacity/);
+  assert.throws(() => app.subscribe({ ...request, amount: 50_500_000 }), /capacity/);
 });
