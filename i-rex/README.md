@@ -83,3 +83,35 @@ After merging to `main`, dispatch the mobile workflow from Actions, or push a si
 git tag irex-v1.0.0
 git push origin irex-v1.0.0
 ```
+
+## Google sign-in and infrastructure admin
+
+1. Create or select an owner-controlled Firebase project. Register a Web app, enable Google in Authentication → Sign-in method, and add the development and deployed hostnames to Authentication → Settings → Authorised domains. Use localhost for local Google sign-in and HTTPS for hosted phone testing.
+2. Copy `.env.example` to `.env.local` and fill the four `VITE_FIREBASE_*` values from the Web app's Firebase configuration. Add the same four keys as GitHub repository **variables** for CI deployment and native artifacts. Restart Vite or rebuild after changing the values.
+3. Create the Firestore database in production mode, sign the Firebase CLI in as the project owner, then deploy the repository rules from the `i-rex` directory with `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`.
+4. Sign in to I-REX with the Google account that will administer the catalog once. Copy the UID from Firebase Authentication → Users. In a trusted Admin SDK environment that is authenticated to that Firebase project, grant the claim below. Keep Admin SDK credentials off the client and out of Git.
+
+```js
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+
+initializeApp({ projectId: 'YOUR_PROJECT_ID' });
+const auth = getAuth();
+const user = await auth.getUser('ADMIN_UID');
+if (!user.emailVerified || !user.providerData.some(provider => provider.providerId === 'google.com')) {
+  throw new Error('The account must have a verified Google identity.');
+}
+await auth.setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
+```
+
+Sign out and back in as the administrator. Open **Account → Infrastructure admin console**, enter the property details and publish it. The public **Assets** catalog receives additions from Firestore. New entries are informational and carry no simulation or purchase terms. Admin rights are enforced in Firestore regardless of the interface.
+
+### Google sign-in in native builds
+
+- **Android.** Register the Firebase Android app as `com.ignivagroup.irex`. Add the SHA fingerprints for the debug, upload and Play signing certificates as applicable. Download the Google-enabled `google-services.json` into `android/app/` or use GitHub environment secret `FIREBASE_ANDROID_CONFIG_BASE64`. For local debug builds, register the local debug fingerprint. For signed builds distributed by Play, register the Play app-signing fingerprint. A GitHub runner's debug signing key may differ each run.
+- **iOS.** Register the Firebase iOS app as `com.ignivagroup.irex`. Download its Google-enabled `GoogleService-Info.plist` into `ios/App/App/` or use environment secret `FIREBASE_IOS_CONFIG_BASE64`. `npm run native:ios` adds it to the Xcode target and inserts the provider callback scheme. Keep the downloaded plist and the generated Xcode changes local to your build.
+- Set the native config secrets in the environment appropriate to the build, `irex-mobile-preview` or `irex-mobile-signing`. Without Firebase configuration the sandbox remains available.
+
+## AI and robotics headlines
+
+The feed uses publisher RSS/Atom from BBC News, TechCrunch, The Verge and WIRED. I-REX displays each headline, publisher, date and original link. Run `python3 scripts/refresh-news.py` to update the local snapshot. The web workflow polls hourly and can also run manually on `main`. Deploying its output to the Cloudflare Pages project publishes the updated snapshot. To refresh an installed mobile build without rebuilding it, set the GitHub repository variable `VITE_IREX_NEWS_URL` to the deployed HTTPS `/news.json` URL before packaging.

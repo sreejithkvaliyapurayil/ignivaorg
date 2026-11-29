@@ -12,15 +12,15 @@ function fixture() {
   });
 }
 
-const request = { id: 'demo-1', offeringId: 'trade', structure: 'llp', amount: 250000, acknowledged: true } as const;
+const request = { id: 'demo-1', offeringId: 'hotel', structure: 'llp', amount: 200000, acknowledged: true } as const;
 
 test('quote calculates unit count, fee and quarterly scenarios', () => {
-  const offer = findOffering('trade');
-  const result = quote(offer, 250000);
+  const offer = findOffering('hotel');
+  const result = quote(offer, 200000);
   assert.equal(result.units, 10);
-  assert.equal(result.fee, 2500);
-  assert.equal(result.scenarios[1], 6406);
-  assert.throws(() => quote(offer, 250001));
+  assert.equal(result.fee, 2000);
+  assert.equal(result.scenarios[1], 4750);
+  assert.throws(() => quote(offer, 200001));
   assert.throws(() => quote(offer, Infinity));
 });
 
@@ -32,11 +32,11 @@ test('allocation enforces mode, KYC, tier, structure, acknowledgement and idempo
   app.setTier('Verified');
   assert.throws(() => app.subscribe({ ...request, acknowledged: false }));
   assert.throws(() => app.subscribe({ ...request, structure: 'token' }));
-  assert.throws(() => app.subscribe({ ...request, amount: 5_025_000 }));
+  assert.throws(() => app.subscribe({ ...request, amount: 5_020_000 }));
   const receipt = app.subscribe(request);
   assert.deepEqual(app.subscribe(request), receipt);
   assert.equal(app.read().orders.length, 1);
-  assert.throws(() => app.subscribe({ ...request, amount: 275000 }));
+  assert.throws(() => app.subscribe({ ...request, amount: 220000 }));
   app.setMode(false);
   assert.throws(() => app.distribute());
 });
@@ -61,5 +61,5 @@ test('allocation rejects orders above remaining offering capacity', () => {
   const app = fixture();
   app.setMode(true);
   app.setTier('Institutional');
-  assert.throws(() => app.subscribe({ ...request, amount: 42_025_000 }), /capacity/);
+  assert.throws(() => app.subscribe({ ...request, amount: 39_020_000 }), /capacity/);
 });

@@ -19,7 +19,7 @@ nav a,.environment{display:inline-flex;align-items:center;min-height:44px;paddin
 nav a[aria-current]{font-weight:750;text-decoration:underline;text-underline-offset:5px}
 .environment,.pill{background:#e4edda;border-radius:30px;font-weight:650;white-space:normal}
 main{min-height:62vh;padding-block:28px 48px}
-.hero{min-height:470px;display:flex;align-items:end;border-radius:24px;padding:clamp(22px,6vw,68px);color:#fff;background:linear-gradient(90deg,#101c16f5,#101c1699 57%,#101c1645),url('../public/media/tech-island-hero.webp') center 55%/cover,#18261f}
+.hero{min-height:470px;display:flex;align-items:end;border-radius:24px;padding:clamp(22px,6vw,68px);color:#fff;background:linear-gradient(90deg,#101c16f5,#101c1699 57%,#101c1645),url('/media/tech-island-hero.webp') center 55%/cover,#18261f}
 .hero>div{max-width:660px}
 .hero h1,.section-head h1,.section-head h2{font-family:Georgia,serif;letter-spacing:-.05em;font-weight:500;line-height:.99;margin:12px 0 20px}
 .hero h1{font-size:clamp(2.45rem,7.5vw,6.5rem)}
@@ -83,3 +83,47 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card-body,.panel{padding:14px}
 }
+
+:root{--forest:#075b54;--accent:#d9efb5;--line:#dce6e2;background:#f4f8f6}
+.top{justify-content:flex-start;gap:12px;background:#f4f8f6;position:sticky;top:env(safe-area-inset-top);z-index:3}
+.brand{margin-right:auto}
+.brand strong{color:#073e38;font-weight:850}
+.brand strong span{color:#078278;font-size:1.4em;line-height:0}
+.brand small{color:#37574d}
+.account-button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:680;font-size:.85rem;padding-inline:10px}
+.app-tabs{width:min(1220px,100% - 48px);margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:12px;z-index:4}
+.app-tabs a{justify-content:center;gap:7px;text-align:center}
+.app-tabs a[aria-current]{background:#e0f0e9;color:#075b54;border-radius:10px;text-decoration:none}
+.app-tabs span{font-size:1.36rem;line-height:1}
+.hero{min-height:390px;background-image:linear-gradient(90deg,#06342de9,#06342d77 67%,#06342d22),url('/media/tech-island-hero.webp')}
+.home-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-block:18px}
+.home-links a{background:white;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:700;padding:13px;display:grid;gap:6px;min-height:66px}
+.home-links span{color:#075b54;font-size:1.12rem}
+.dashboard-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:26px}
+.dashboard-heading h2{font-family:Georgia,serif;font-weight:500;font-size:clamp(1.4rem,4vw,2.3rem);margin:0}
+.news-list{display:grid;gap:10px;margin-top:14px}
+.news-item{display:grid;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;gap:6px}
+.news-item a{font-weight:700;min-height:44px;display:flex;align-items:center;text-underline-offset:3px}
+.news-item small,.news-status{color:var(--muted)}
+.account-panel{max-width:660px}
+.account-menu{display:grid;gap:8px;margin-top:16px}
+.account-menu a{min-height:48px;padding:12px;background:#f0f7f3;border-radius:9px;display:flex;align-items:center;text-decoration:none;font-weight:650}
+.admin-form{display:grid;gap:14px}
+.admin-form input,.admin-form textarea{border:1px solid #aebdaf;border-radius:7px;min-height:44px;padding:8px;font-size:1rem;width:100%}
+.admin-form textarea{font:inherit;min-height:90px}
+@media(max-width:640px){
+  main{padding-top:16px}
+  .top{flex-wrap:nowrap}
+  .top .account-button{display:none}
+  .app-tabs{position:fixed;inset:auto 0 0;width:100%;gap:0;padding:4px max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-radius:14px 14px 0 0;margin:0;box-shadow:0 -4px 20px #183b2b12}
+  .app-tabs a{flex-direction:column;gap:3px;font-size:.69rem;padding-inline:1px;min-height:49px}
+  footer{margin-bottom:70px}
+  .hero{min-height:305px;padding:21px}
+  .hero h1{font-size:clamp(2rem,9.5vw,4rem)}
+  .home-links a{padding:8px 5px;justify-items:center;text-align:center;font-size:.72rem}
+  .dashboard-cards .card{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:start}
+  .dashboard-cards .card img{height:100%;aspect-ratio:auto;min-height:125px}
+  .dashboard-cards .card h2{margin-block:3px 5px;font-size:1.19rem}
+  .dashboard-cards .card .metrics,.dashboard-cards .card .progress{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
