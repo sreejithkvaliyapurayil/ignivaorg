@@ -43,16 +43,21 @@ function assetCards() {
     <button class="allotted-button" type="button" disabled>Open deal room</button></div></article>`).join('');
 }
 
+const investmentHeadline = 'Invest in real estate with just ₹1 lakh';
+const propertyIllustration = `<div class="property-illustration" role="img" aria-label="Illustration of a commercial property"
+  style="background-image:url('${asset('property-intro.jpg')}')"></div>`;
+const investmentCaption = 'Illustrative minimum for selected assets. Each deal room lists its own minimum.';
+
 function onboarding() {
   const slides = [
-    ['Explore commercial real estate', 'tech-island-hero.webp', 'Discover IGNIVA Tech Island.'],
+    [investmentHeadline, '', investmentCaption],
     ['Understand fractional participation', 'workspace.webp', 'Review how structures and indicative allocations work.'],
     ['Explore the asset portfolio', 'showcase/myg.webp', 'See the projects featured on I-REX.'],
     ['Read before requesting an allocation', 'airport-hotel.webp', 'Review the terms, privacy information and risks.'],
   ];
   main.innerHTML = `<section class="entry-card onboarding-card">
     ${slides.map(([title, image, copy], index) => `<section data-onboarding-slide ${index ? 'hidden' : ''}>
-      <img src="https://www.ignivagroup.com/assets/${image}" alt="">
+      ${image ? `<img src="https://www.ignivagroup.com/assets/${image}" alt="">` : propertyIllustration}
       <h1>${title}</h1><p>${copy}</p></section>`).join('')}
     <section id="getting-started" hidden><h1>Let’s get started</h1>
       <p>By continuing, you agree to the I-REX ${policyLinks}.</p>
@@ -71,7 +76,8 @@ function onboarding() {
   main.querySelector('#accept-onboarding')!.addEventListener('click', () => {
     if (!account) return;
     localStorage.setItem(onboardingKey(account.uid), new Date().toISOString());
-    location.hash = '#dashboard';
+    if (location.hash === '#dashboard') render();
+    else location.hash = '#dashboard';
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
   else onboardingTimer = window.setInterval(() => {
@@ -320,7 +326,7 @@ function entry() {
     <img class="entry-property" src="${asset(offerings[0].image)}" alt="IGNIVA Tech Island concept visualisation">
     <div class="entry-mark" role="img" aria-label="I-REX.">I-REX<span aria-hidden="true"></span></div>
     <h1 id="entry-title">Welcome to I-REX</h1>
-    <p>Igniva Realestate Limited Exchange</p>
+    <p>Igniva Real Estate Exchange Limited</p>
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
     ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
     <p id="account-status" role="status"></p>
@@ -338,7 +344,7 @@ function bindAccountButtons() {
       status.textContent = 'Connecting…';
       try {
         await action();
-        if (selector === '#google-out') location.hash = '#home';
+        location.hash = '#home';
       }
       catch (error) {
         const code = (error as { code?: string }).code;
@@ -478,7 +484,11 @@ function mountNews() {
 }
 
 function dashboard() {
-  main.innerHTML = landing + `<div class="home-links">
+  const homeHero = account ? `<section class="investment-home"><div>
+    <p class="eyebrow">Igniva Real Estate Exchange Limited</p><h1>${investmentHeadline}</h1>
+    <p>${investmentCaption}</p><a class="button" href="#market">Explore assets ↗</a></div>
+    ${propertyIllustration}</section>` : landing;
+  main.innerHTML = homeHero + `<div class="home-links">
     <a href="#market"><span aria-hidden="true">▦</span>Assets</a>
     <a href="#portfolio"><span aria-hidden="true">◫</span>Portfolio</a>
     <a href="#news"><span aria-hidden="true">≋</span>AI &amp; Robotics</a>
@@ -488,7 +498,7 @@ function dashboard() {
     <section><div class="dashboard-heading"><h2>Assets</h2><a class="text-link" href="#market">View all ↗</a></div>
     ${risk}<div class="cards dashboard-cards">${assetCards()}</div></section>
     <section class="section-head"><p class="eyebrow">THE NAME</p><h2>I-REX</h2>
-    <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Realestate</span></div><div><strong>X</strong> <span>Exchange</span></div></div></section>`;
+    <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Real Estate</span></div><div><strong>X</strong> <span>Exchange</span></div></div></section>`;
   disposeNews = mountNews();
 }
 
