@@ -1,4 +1,4 @@
-# I-REX · Igniva Realestate Exchange
+# I-REX · Igniva Real Estate Exchange Limited
 
 I-REX is IGNIVA’s cross-platform sandbox for fractional commercial real estate tokenisation and LLP contributions. **I** comes from **Igniva**, **RE** from **Realestate**, and **X** from **Exchange**. The Instagram reference is a FraX explainer. The I-REX wordmark and interface use an original IGNIVA design.
 
