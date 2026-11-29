@@ -3,6 +3,7 @@ import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, wat
 import type { Account, Infrastructure } from './account';
 import { readNews } from './news';
 import { findOffering, offerings } from './catalog';
+import type { CatalogOffering } from './catalog';
 import { limits, notice, quote, remaining, structureNames } from './domain';
 import type { Offering, Order, Structure, Tier } from './domain';
 import { makeSandbox } from './sandbox';
@@ -57,11 +58,18 @@ function updateMarketplaceListings() {
   main.querySelector('#catalog-status')!.textContent = catalogUnavailable ? 'Additional infrastructure listings are temporarily unavailable.' : '';
 }
 
-function deal(offer: Offering) {
+function deal(offer: CatalogOffering) {
   const state = gateway.read();
+  const gallery = offer.photos.map(([path, caption]) => {
+    const url = 'https://www.ignivagroup.com/assets/' + path;
+    return `<figure><a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="View full image: ${caption}">
+      <img class="deal-image" src="${url}" alt="" loading="lazy" decoding="async"></a>
+      <figcaption>${caption}</figcaption></figure>`;
+  }).join('');
   main.innerHTML = `<a class="text-link" href="#market">← Marketplace</a>` +
     heading(offer.category + ' · ' + offer.location, offer.name, offer.description) + risk +
-    `<div class="split"><section class="panel"><img class="deal-image" src="${asset(offer.image)}" alt="Illustrative property photograph">
+    `<div class="split"><section class="panel"><section aria-labelledby="gallery-heading">
+    <h2 id="gallery-heading">Property gallery</h2><div class="deal-gallery">${gallery}</div></section>
     <h2>${structureNames[offer.structure]}</h2>
     <p>${offer.structure === 'llp'
       ? 'A special purpose LLP could hold the asset. Partner rights, profit allocations and transfer restrictions would be governed by the LLP agreement. Demo units illustrate contribution sizing.'
