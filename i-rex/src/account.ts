@@ -1,3 +1,4 @@
+import { isIrexAdmin } from './roles';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { initializeApp } from 'firebase/app';
@@ -44,7 +45,8 @@ export function watchAccount(update: (account: Account | null) => void) {
       if (current !== revision) return;
       update({
         uid: user.uid, name: user.displayName ?? 'Google account',
-        email: user.email ?? '', admin: result.claims.admin === true && user.emailVerified,
+        email: user.email ?? '',
+        admin: isIrexAdmin(result.signInProvider, result.claims.email_verified, result.claims.email),
       });
     } catch {
       if (current === revision) update(null);
@@ -79,7 +81,9 @@ export async function signOut() {
 
 export async function addInfrastructure(input: Omit<Infrastructure, 'id'>) {
   const actor = auth?.currentUser;
-  if (!assets || !actor?.emailVerified || (await getIdTokenResult(actor)).claims.admin !== true) {
+  if (!assets || !actor) throw new Error('An authorised admin account is required.');
+  const token = await getIdTokenResult(actor);
+  if (!isIrexAdmin(token.signInProvider, token.claims.email_verified, token.claims.email)) {
     throw new Error('An authorised admin account is required.');
   }
   const record = {

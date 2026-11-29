@@ -243,7 +243,9 @@ function dynamicAssets(items: Infrastructure[]) {
 function accountView() {
   main.innerHTML = heading('I-REX', 'Your account', 'Sign in with your Google account to access your I-REX profile.') +
     `<section class="panel account-panel">
-    ${account ? `<h2>${escapeHtml(account.name)}</h2><p>${escapeHtml(account.email)}</p><button id="google-out">Sign out</button>`
+    ${account ? `<h2>${escapeHtml(account.name)}</h2><p>${escapeHtml(account.email)}</p>
+      <p>${account.admin ? 'Administrator' : 'Investor account'}</p>
+      <button id="google-out">Sign out</button>`
       : `<h2>Sign in to I-REX</h2><button id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
        ${googleConfigured ? '' : '<p>Google sign-in is awaiting configuration. You can explore the sandbox now.</p>'}`}
     <p id="account-status" role="status"></p>
