@@ -5,7 +5,7 @@ import type { Account, Infrastructure } from './account';
 import { readNews } from './news';
 import { findOffering, offerings } from './catalog';
 import type { CatalogOffering } from './catalog';
-import { limits, notice, quote, remaining, structureNames } from './domain';
+import { limits, notice, distributionScenarios, quote, remaining, structureNames } from './domain';
 import type { Offering, Order, Structure, Tier } from './domain';
 import { makeSandbox } from './sandbox';
 
@@ -18,6 +18,7 @@ const money = (amount: number) => new Intl.NumberFormat('en-IN', {
 const media = new URL(import.meta.env.BASE_URL + 'media/', document.baseURI);
 const asset = (name: string) => new URL(name, media).href;
 const risk = `<aside class="risk"><strong>Simulation and risk disclosure</strong><p>${notice}</p></aside>`;
+const yieldLabel = (offer: Offering) => (offer.yieldRange ?? [offer.yieldBps]).map(rate => rate / 100).join('–') + '%';
 const metric = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 const option = (value: string, caption = value) => `<option value="${value}">${caption}</option>`;
 const field = (label: string, name: string, values: string) =>
@@ -30,7 +31,8 @@ let onboardingTimer: number | undefined;
 const onboardingKey = (uid: string) => 'irex-onboarding-v1:' + uid;
 const policyLinks = '<a href="#terms">Terms and Conditions</a> and <a href="#privacy">Privacy Policy</a>';
 const allotted = [
-  ['Calicut Trade Centre', 'calicut-trade-centre.webp'],
+  ['IGNIVA Airport Hotel', 'showcase/airport-hotel-sunset.webp'],
+  ['Calicut Trade Centre', 'portfolio/calicut-arrival.webp'],
   ['Cochin Trade Centre Pvt Ltd', 'cochin-convention.webp'],
   ['IGNIVA 4in Bazaar Tech Mall', 'portfolio/bazar-facade.webp'],
   ['Calicut Beach Bay', 'portfolio/beach-bay-feature.webp'],
@@ -101,7 +103,7 @@ function card(offer: Offering) {
     <div class="card-body"><p class="eyebrow">${offer.category} · ${offer.location}</p>
     <h2>${offer.name}</h2><p class="pill">${structureNames[offer.structure]}</p>
     <dl class="metrics">${metric('Minimum allocation', money(offer.minimum))}
-    ${metric('Illustrative annual yield', (offer.yieldBps / 100).toFixed(2) + '%')}</dl>
+    ${metric('Illustrative annual yield', yieldLabel(offer))}</dl>
     <label class="progress">Simulated funding · ${Math.round(funded)}%<progress max="100" value="${funded}"></progress></label>
     <a class="text-link" href="#deal/${offer.id}">Open deal room ↗</a></div></article>`;
 }
@@ -143,7 +145,7 @@ function deal(offer: CatalogOffering) {
       ${metric('Funded', Math.round(100 * (offer.raise - remaining(offer, state)) / offer.raise) + '%')}
       ${metric('Available tranche capacity', money(remaining(offer, state)))}
       ${metric('Minimum allocation', money(offer.minimum))}
-      ${metric('Illustrative annual yield', offer.yieldBps / 100 + '%')}
+      ${metric('Illustrative annual yield', yieldLabel(offer))}
       ${metric('Illustrative distributions', offer.frequency)}${metric('Tenure', offer.tenure + ' months')}
       ${metric('Lock-in', offer.lockIn + ' months')}</dl>
     <h2>Document vault</h2>
@@ -151,7 +153,7 @@ function deal(offer: CatalogOffering) {
     <details><summary>${offer.structure === 'llp' ? 'Sample LLP agreement summary' : 'Sample token-holder terms'}</summary><p>Illustrative terms cover records of participation, distribution priority, eligibility and restricted transfers, subject to definitive documentation.</p></details>
     <details><summary>Sample valuation and audit summary</summary><p>Scenario asset value is ${money(offer.valuation)}. The valuation is fictional. This vault contains no independent valuation or audited financial statements.</p></details>
     </section><section class="panel allocation"><h2>Allocation simulator</h2>
-    <p>One demo unit costs ${money(offer.unitPrice)}. The illustrative fee is 1%.</p>
+    <p>One demo unit costs ${money(offer.unitPrice)}. The illustrative fee is 0.1%.</p>
     <form id="allocation">
       <label>Allocation amount (INR)<input type="number" name="amount" required min="${offer.minimum}" step="${offer.unitPrice}" max="${offer.raise}" value="${offer.minimum}"></label>
       <div id="estimate" aria-live="polite"></div>
@@ -235,7 +237,7 @@ function portfolio() {
     const offer = findOffering(order.offeringId);
     const months = offer.frequency === 'Monthly' ? 1 : offer.frequency === 'Quarterly' ? 3 : 12;
     const age = state.period - order.startedMonth;
-    return age >= offer.tenure ? sum : sum + Math.round(quote(offer, order.amount).scenarios[1] * (age % months) / months);
+    return age >= offer.tenure ? sum : sum + Math.round(distributionScenarios(offer, order.amount)[1] * (age % months) / months);
   }, 0);
   const records = [['Date', 'Entry', 'Offering or receipt', 'Amount']];
   const history = [

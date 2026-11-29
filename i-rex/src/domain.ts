@@ -18,6 +18,7 @@ export interface Offering {
   unitPrice: number;
   minimum: number;
   yieldBps: number;
+  yieldRange?: readonly [number, number];
   frequency: Frequency;
   tenure: number;
   lockIn: number;
@@ -77,6 +78,11 @@ export const emptyState = (): SandboxState => ({
   active: false, tier: 'Visitor', orders: [], distributions: [], period: 0,
 });
 
+export function distributionScenarios(offer: Offering, amount: number) {
+  const [low, high] = offer.yieldRange ?? [Math.max(0, offer.yieldBps - 300), offer.yieldBps + 200];
+  return [low, offer.yieldBps, high].map(rate => Math.round(amount * rate / 10_000 / periods[offer.frequency]));
+}
+
 export function quote(offer: Offering, amount: number) {
   if (!Number.isSafeInteger(amount) || amount < offer.minimum || amount > offer.raise
     || amount % offer.unitPrice !== 0) {
@@ -85,9 +91,8 @@ export function quote(offer: Offering, amount: number) {
   return {
     units: amount / offer.unitPrice,
     ownership: amount / offer.valuation * 100,
-    fee: Math.round(amount / 100),
-    scenarios: [-300, 0, 200].map(adjustment =>
-      Math.round(amount * Math.max(0, offer.yieldBps + adjustment) / 10_000 / periods[offer.frequency])),
+    fee: Math.round(amount / 1000),
+    scenarios: distributionScenarios(offer, amount),
   };
 }
 
