@@ -1,4 +1,4 @@
-name: I-REX Web deployment
+name: I-REX HTTPS on GitHub Pages
 on:
   push:
     branches: [main]
@@ -35,38 +35,33 @@ jobs:
       - run: npm run lint && npm test && npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: i-rex-deploy
+          name: i-rex-web-preview
           path: i-rex/dist
           if-no-files-found: error
-  deploy:
-    needs: build
-    if: (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.event_name != 'pull_request' && 'irex-production' || 'irex-preview' }}
-      url: ${{ steps.deploy.outputs.url }}
-    steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/download-artifact@v4
-        with:
-          name: i-rex-deploy
-          path: dist
-      - name: Deploy static output to Cloudflare Pages
-        id: deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-          DEPLOY_BRANCH: ${{ github.event_name != 'pull_request' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
-          WRANGLER_SEND_METRICS: 'false'
+      - name: Package IGNIVA website and I-REX
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: .
+        shell: bash
         run: |
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$PROJECT" ]]; then
-            echo '::warning::Configure Cloudflare Pages credentials to deploy. The web artifact is available from this run.'
-            exit 0
-          fi
-          npx --yes wrangler@4.95.0 pages deploy dist --project-name "$PROJECT" --branch "$DEPLOY_BRANCH" --commit-hash "$GITHUB_SHA" 2>&1 | tee deploy.log
-          url="$(grep -Eo 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | head -1)"
-          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
-          printf 'I-REX deployment: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/igniva-pages/i-rex"
+          git archive HEAD -- '*.html' assets styles.css script.js CNAME robots.txt sitemap.xml ':!i-rex' | tar -x -C "$RUNNER_TEMP/igniva-pages"
+          cp -a i-rex/dist/. "$RUNNER_TEMP/igniva-pages/i-rex/"
+          test -s "$RUNNER_TEMP/igniva-pages/index.html"
+          test -s "$RUNNER_TEMP/igniva-pages/i-rex/index.html"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/igniva-pages
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
