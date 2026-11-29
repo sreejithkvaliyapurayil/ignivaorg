@@ -1,4 +1,5 @@
 import './style.css';
+import { terms, privacy } from './policies';
 import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, watchInfrastructure } from './account';
 import type { Account, Infrastructure } from './account';
 import { readNews } from './news';
@@ -25,6 +26,62 @@ const heading = (eyebrow: string, title: string, subtitle: string) =>
   `<header class="section-head"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${subtitle}</p></header>`;
 let receipt: Order | undefined;
 let account: Account | null = null;
+let onboardingTimer: number | undefined;
+const onboardingKey = (uid: string) => 'irex-onboarding-v1:' + uid;
+const policyLinks = '<a href="#terms">Terms and Conditions</a> and <a href="#privacy">Privacy Policy</a>';
+const allotted = [
+  ['Calicut Trade Centre', 'calicut-trade-centre.webp'],
+  ['Cochin Trade Centre Pvt Ltd', 'cochin-convention.webp'],
+  ['IGNIVA 4in Bazaar Tech Mall', 'portfolio/bazar-facade.webp'],
+  ['Calicut Beach Bay', 'portfolio/beach-bay-feature.webp'],
+] as const;
+
+function assetCards() {
+  return offerings.map(card).join('') + allotted.map(([name, photo]) => `<article class="card allotted-card">
+    <img src="https://www.ignivagroup.com/assets/${photo}" alt="" loading="lazy">
+    <div class="card-body"><h2>${name}</h2><p class="pill">Allotted</p>
+    <button class="allotted-button" type="button" disabled>Open deal room</button></div></article>`).join('');
+}
+
+function onboarding() {
+  const slides = [
+    ['Explore commercial real estate', 'tech-island-hero.webp', 'Discover IGNIVA Tech Island.'],
+    ['Understand fractional participation', 'workspace.webp', 'Review how structures and indicative allocations work.'],
+    ['Explore the asset portfolio', 'showcase/myg.webp', 'See the projects featured on I-REX.'],
+    ['Read before requesting an allocation', 'airport-hotel.webp', 'Review the terms, privacy information and risks.'],
+  ];
+  main.innerHTML = `<section class="entry-card onboarding-card">
+    ${slides.map(([title, image, copy], index) => `<section data-onboarding-slide ${index ? 'hidden' : ''}>
+      <img src="https://www.ignivagroup.com/assets/${image}" alt="">
+      <h1>${title}</h1><p>${copy}</p></section>`).join('')}
+    <section id="getting-started" hidden><h1>Let’s get started</h1>
+      <p>By continuing, you agree to the I-REX ${policyLinks}.</p>
+      <button id="accept-onboarding" type="button">Continue</button></section>
+    <button id="skip-onboarding" type="button">Skip intro</button></section>`;
+  const panels = [...main.querySelectorAll<HTMLElement>('[data-onboarding-slide]')];
+  let index = 0;
+  function finish() {
+    window.clearInterval(onboardingTimer);
+    panels.forEach(panel => { panel.hidden = true; });
+    main.querySelector<HTMLElement>('#getting-started')!.hidden = false;
+    main.querySelector<HTMLElement>('#skip-onboarding')!.hidden = true;
+    main.querySelector<HTMLElement>('#accept-onboarding')!.focus();
+  }
+  main.querySelector('#skip-onboarding')!.addEventListener('click', finish);
+  main.querySelector('#accept-onboarding')!.addEventListener('click', () => {
+    if (!account) return;
+    localStorage.setItem(onboardingKey(account.uid), new Date().toISOString());
+    location.hash = '#dashboard';
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+  else onboardingTimer = window.setInterval(() => {
+    panels[index].hidden = true;
+    index += 1;
+    if (index === panels.length) finish();
+    else panels[index].hidden = false;
+  }, 2000);
+}
+
 let infrastructure: Infrastructure[] = [];
 let catalogUnavailable = false;
 let disposeNews: (() => void) | undefined;
@@ -45,7 +102,7 @@ function card(offer: Offering) {
 
 function marketplace() {
   main.innerHTML = '<header class="section-head"><p class="eyebrow">SIMULATED OFFERINGS</p><p>Compare commercial asset classes and participation structures.</p></header>' + risk +
-    `<p role="status" id="result-count"></p><div class="cards">${offerings.map(card).join('')}</div>
+    `<p role="status" id="result-count"></p><div class="cards">${assetCards()}</div>
     <div id="additional-assets" class="cards"></div><p id="catalog-status" role="status"></p>`;
   updateMarketplaceListings();
 }
@@ -61,13 +118,14 @@ function updateMarketplaceListings() {
 
 function deal(offer: CatalogOffering) {
   const state = gateway.read();
+  const demo = state.active && Boolean(limits[state.tier]);
   const gallery = offer.photos.map(([path, caption]) => {
     const url = 'https://www.ignivagroup.com/assets/' + path;
     return `<figure><a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="View full image: ${caption}">
       <img class="deal-image" src="${url}" alt="" loading="lazy" decoding="async"></a>
       <figcaption>${caption}</figcaption></figure>`;
   }).join('');
-  main.innerHTML = `<a class="text-link" href="#market">← Marketplace</a>` +
+  main.innerHTML = `<a class="text-link" href="#market">← Assets</a>` +
     heading(offer.category + ' · ' + offer.location, offer.name, offer.description) + risk +
     `<div class="split"><section class="panel"><section aria-labelledby="gallery-heading">
     <h2 id="gallery-heading">Property gallery</h2><div class="deal-gallery">${gallery}</div></section>
@@ -92,11 +150,12 @@ function deal(offer: CatalogOffering) {
       <label>Allocation amount (INR)<input type="number" name="amount" required min="${offer.minimum}" step="${offer.unitPrice}" max="${offer.raise}" value="${offer.minimum}"></label>
       <div id="estimate" aria-live="polite"></div>
       <fieldset id="eligibility"><legend>1. Demo eligibility</legend><p>${state.active ? state.tier + ' · ' + (limits[state.tier] ? 'Demo KYC verified' : 'Demo KYC pending') : 'Browse mode'} · <a href="#sandbox">Manage sandbox tier</a></p></fieldset>
-      <button type="button" id="review" ${state.active && limits[state.tier] ? '' : 'disabled'}>Review allocation</button>
+      <button type="button" id="review">Review allocation</button>
       <fieldset id="confirmation" hidden><legend>2. Structure and terms</legend>
         ${field('Participation structure', 'structure', option('', 'Select structure') + option(offer.structure, structureNames[offer.structure]))}
         <label class="check"><input type="checkbox" name="acknowledged" value="yes">I acknowledge the simulation terms and risk disclosure.</label>
-        <button type="submit">3. Confirm simulated allocation</button>
+        ${account ? '<p>Your email app will open a request addressed to IGNIVA. Review it and tap Send using your Google account.</p><button type="submit" name="action" value="email">Request fractional ownership</button>' : '<p><a href="#account">Sign in with Google</a> to request fractional ownership.</p>'}
+        ${demo ? '<button type="submit" name="action" value="demo">Confirm simulated allocation</button>' : ''}
       </fieldset><p id="order-error" role="alert"></p>
     </form></section></div>`;
   const form = main.querySelector<HTMLFormElement>('#allocation')!;
@@ -131,6 +190,21 @@ function deal(offer: CatalogOffering) {
     if (confirmation.hidden) return;
     const values = new FormData(form);
     try {
+      const amount = Number(values.get('amount'));
+      if (values.get('structure') !== offer.structure || values.get('acknowledged') !== 'yes') {
+        throw new Error('Select the participation structure and acknowledge the simulation terms.');
+      }
+      quote(offer, amount);
+      if ((event.submitter as HTMLButtonElement | null)?.value === 'email' && account) {
+        const subject = 'Fractional Ownership Submitted';
+        const body = ['Fractional ownership enquiry', 'Project: ' + offer.name,
+          'Indicative amount: ' + money(amount), 'Account: ' + account.email,
+          'Please contact me about the applicable documents and next steps.'].join('\r\n');
+        location.href = 'mailto:ignivatechisland@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        error.textContent = 'Send the draft from your email app to complete the request.';
+        return;
+      }
+      if ((event.submitter as HTMLButtonElement | null)?.value !== 'demo') return;
       receipt = gateway.subscribe({ id: identifier, offeringId: offer.id,
         structure: values.get('structure') as Structure, amount: Number(values.get('amount')),
         acknowledged: values.get('acknowledged') === 'yes' });
@@ -243,9 +317,10 @@ function accountView() {
 
 function entry() {
   main.innerHTML = `<section class="entry-card" aria-labelledby="entry-title">
+    <img class="entry-property" src="${asset(offerings[0].image)}" alt="IGNIVA Tech Island concept visualisation">
     <div class="entry-mark" role="img" aria-label="I-REX.">I-REX<span aria-hidden="true"></span></div>
     <h1 id="entry-title">Welcome to I-REX</h1>
-    <p>Igniva Realestate Exchange</p>
+    <p>Igniva Realestate Limited Exchange</p>
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
     ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
     <p id="account-status" role="status"></p>
@@ -263,7 +338,6 @@ function bindAccountButtons() {
       status.textContent = 'Connecting…';
       try {
         await action();
-        if (selector === '#google-in' && ['','#home'].includes(location.hash)) location.hash = '#dashboard';
         if (selector === '#google-out') location.hash = '#home';
       }
       catch (error) {
@@ -405,14 +479,14 @@ function mountNews() {
 
 function dashboard() {
   main.innerHTML = landing + `<div class="home-links">
-    <a href="#market"><span aria-hidden="true">▦</span>Infrastructure</a>
+    <a href="#market"><span aria-hidden="true">▦</span>Assets</a>
     <a href="#portfolio"><span aria-hidden="true">◫</span>Portfolio</a>
     <a href="#news"><span aria-hidden="true">≋</span>AI &amp; Robotics</a>
     <a href="#sandbox"><span aria-hidden="true">▷</span>Sandbox</a></div>
     <section><div class="dashboard-heading"><h2>AI &amp; Robotics News</h2><a class="text-link" href="#news">All headlines ↗</a></div>
     ${ticker}</section>
-    <section><div class="dashboard-heading"><h2>IGNIVA infrastructure</h2><a class="text-link" href="#market">View all ↗</a></div>
-    ${risk}<div class="cards dashboard-cards">${offerings.map(card).join('')}</div></section>
+    <section><div class="dashboard-heading"><h2>Assets</h2><a class="text-link" href="#market">View all ↗</a></div>
+    ${risk}<div class="cards dashboard-cards">${assetCards()}</div></section>
     <section class="section-head"><p class="eyebrow">THE NAME</p><h2>I-REX</h2>
     <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Realestate</span></div><div><strong>X</strong> <span>Exchange</span></div></div></section>`;
   disposeNews = mountNews();
@@ -421,16 +495,26 @@ function dashboard() {
 function render() {
   disposeNews?.();
   disposeNews = undefined;
+  window.clearInterval(onboardingTimer);
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   const entryScreen = page === 'home' && !account;
-  document.body.classList.toggle('entry-screen', entryScreen);
+  const needsOnboarding = account && !localStorage.getItem(onboardingKey(account.uid));
+  const showingOnboarding = Boolean(needsOnboarding && !['terms', 'privacy'].includes(page));
+  document.body.classList.toggle('entry-screen', entryScreen || showingOnboarding);
   const state = gateway.read();
   document.querySelector('.environment')!.textContent = state.active ? 'Sandbox on' : 'Browse mode';
   document.querySelectorAll('nav a').forEach(a => {
     if (a.getAttribute('href') === '#' + page || (page === 'home' && a.getAttribute('href') === '#dashboard')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  if (page === 'market') marketplace();
+  if (showingOnboarding) onboarding();
+  else if (page === 'terms' || page === 'privacy') {
+    const policy = page === 'terms' ? terms : privacy;
+    main.innerHTML = heading('I-REX', page === 'terms' ? 'Terms and Conditions' : 'Privacy Policy', 'Current preview and enquiry features') +
+      `<section class="panel">${policy.map(([title, copy]) => `<h2>${title}</h2><p>${copy}</p>`).join('')}
+        <a class="text-link" href="#home">Back to I-REX</a></section>`;
+  }
+  else if (page === 'market') marketplace();
   else if (page === 'deal' && offerings.some(offer => offer.id === id)) deal(findOffering(id));
   else if (page === 'portfolio') portfolio();
   else if (page === 'sandbox') settings();
@@ -460,8 +544,9 @@ window.addEventListener('hashchange', () => {
 render();
 
 watchAccount(profile => {
+  const identityChanged = account?.uid !== profile?.uid;
   account = profile;
-  if (['', '#home', '#account', '#admin'].includes(location.hash)) render();
+  if (identityChanged || ['', '#home', '#account', '#admin'].includes(location.hash)) render();
 });
 watchInfrastructure(items => {
   catalogUnavailable = false;
