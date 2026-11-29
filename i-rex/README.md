@@ -89,22 +89,9 @@ git push origin irex-v1.0.0
 1. Create or select an owner-controlled Firebase project. Register a Web app, enable Google in Authentication → Sign-in method, and add the development and deployed hostnames to Authentication → Settings → Authorised domains. Use localhost for local Google sign-in and HTTPS for hosted phone testing.
 2. Copy `.env.example` to `.env.local` and fill the four `VITE_FIREBASE_*` values from the Web app's Firebase configuration. Add the same four keys as GitHub repository **variables** for CI deployment and native artifacts. Restart Vite or rebuild after changing the values.
 3. Create the Firestore database in production mode, sign the Firebase CLI in as the project owner, then deploy the repository rules from the `i-rex` directory with `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`.
-4. Sign in to I-REX with the Google account that will administer the catalog once. Copy the UID from Firebase Authentication → Users. In a trusted Admin SDK environment that is authenticated to that Firebase project, grant the claim below. Keep Admin SDK credentials off the client and out of Git.
+4. Sign in to I-REX with either `ignivatechisland@gmail.com` or `sreejithkvaliyapurayil@gmail.com`. Only these verified Google identities can open the admin console or publish infrastructure listings under the deployed Firestore rules. Any other signed-in Google user has a standard investor account and can browse the three demo offerings and simulate an allocation. Catalog additions are informational and do not create investment offerings. Guest sandbox access remains available.
 
-```js
-import { initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-
-initializeApp({ projectId: 'YOUR_PROJECT_ID' });
-const auth = getAuth();
-const user = await auth.getUser('ADMIN_UID');
-if (!user.emailVerified || !user.providerData.some(provider => provider.providerId === 'google.com')) {
-  throw new Error('The account must have a verified Google identity.');
-}
-await auth.setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
-```
-
-Sign out and back in as the administrator. Open **Account → Infrastructure admin console**, enter the property details and publish it. The public **Assets** catalog receives additions from Firestore. New entries are informational and carry no simulation or purchase terms. Admin rights are enforced in Firestore regardless of the interface.
+Open **Account → Infrastructure admin console**, enter the property details and publish the listing. Changing the admin list requires updating both `src/roles.ts` and `firestore.rules`, rebuilding the app and deploying the Firebase rules.
 
 ### Google sign-in in native builds
 
