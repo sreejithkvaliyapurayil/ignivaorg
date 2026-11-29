@@ -23,10 +23,10 @@ on:
 permissions:
   contents: read
 env:
-  VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-  VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-  VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-  VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+  VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY || 'AIzaSyB96I2bSZoT54xwLB85Q1352OhHNuNSNE8' }}
+  VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || 'i-rex-b0a7c.firebaseapp.com' }}
+  VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || 'i-rex-b0a7c' }}
+  VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || '1:1088422562884:web:0ff20a5224223a4be9c011' }}
   VITE_IREX_NEWS_URL: ${{ vars.VITE_IREX_NEWS_URL || 'https://www.ignivagroup.com/i-rex/news.json' }}
   SIGNED: ${{ github.ref_type == 'tag' || inputs.signed }}
   IOS_AD_HOC: ${{ inputs.ios_ad_hoc }}
@@ -61,12 +61,14 @@ jobs:
         run: |
           if [[ -n "$ANDROID_CONFIG" ]]; then
             printf '%s' "$ANDROID_CONFIG" | base64 --decode > android/app/google-services.json
+          else
+            cp ../.github/irex-android-firebase.json android/app/google-services.json
           fi
       - run: python3 scripts/refresh-news.py
       - run: npm ci && npm run lint && npm test && npm run native:android
       - name: Build and test Android
         run: |
-          version="${MANUAL_VERSION:-1.0.0}"
+          version="${MANUAL_VERSION:-1.0.2}"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="${GITHUB_REF_NAME#irex-v}"; fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           export IREX_VERSION="$version"
