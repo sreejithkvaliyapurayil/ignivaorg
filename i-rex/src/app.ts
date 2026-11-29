@@ -257,8 +257,7 @@ function accountView() {
 
 function entry() {
   main.innerHTML = `<section class="entry-card" aria-labelledby="entry-title">
-    <img class="entry-mark" src="${import.meta.env.BASE_URL}irex-icon.png" alt="" width="72" height="72">
-    <p class="eyebrow">IGNIVA GROUP</p>
+    <div class="entry-mark" role="img" aria-label="I-REX.">I-REX<span aria-hidden="true"></span></div>
     <h1 id="entry-title">Welcome to I-REX</h1>
     <p>Igniva Realestate Exchange</p>
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
