@@ -46,21 +46,18 @@ Try Sandbox → Enable Sandbox play mode → select Verified → Marketplace →
 
 | Workflow | Trigger | Result |
 | --- | --- | --- |
-| `ci.yml` | Every push and pull request | Lint, strict TypeScript, domain integration tests, production build and Web artifact |
-| `irex-web.yml` | Same-repository pull requests; pushes to `main` | Cloudflare Pages `pr-N` preview or production deployment and a URL in the run summary |
-| `irex-web.yml` | Fork pull requests | Build artifact without deployment credentials |
-| `irex-mobile.yml` | Manual dispatch with `signed=false` | Android debug APK and iOS Simulator app archive |
-| `irex-mobile.yml` | `irex-vMAJOR.MINOR.PATCH` tag, or dispatch with `signed=true` | Signed Android AAB and iOS App Store IPA artifacts |
+| `ci.yml` | Every push and pull request | Lint, TypeScript, domain tests and Web artifact |
+| `irex-web.yml` | Pull requests | Downloadable Web preview |
+| `irex-web.yml` | Pushes to `main`, hourly schedule, manual dispatch on `main` | GitHub Pages deployment with the IGNIVA website at the root and I-REX at `/i-rex/` |
+| `irex-mobile.yml` | Relevant pull requests or manual dispatch | One `I-REX.apk` download for Android devices |
+| `irex-mobile.yml` | Manual dispatch with `signed=false` | iOS Simulator app archive |
+| `irex-mobile.yml` | Release tag or dispatch with `signed=true` | Signed Android AAB and one iOS IPA. Select `ios_ad_hoc=true` on dispatch to export for registered iPhones. |
 
-Create a separate Cloudflare Pages **Direct Upload** project with production branch `main`. In GitHub create environments `irex-preview` and `irex-production`. In each, set the following names. Scope the token to the Cloudflare account with Cloudflare Pages Edit. Deployments are skipped with a warning when configuration is missing, and the build remains downloadable.
+### GitHub Pages HTTPS
 
-| Name | GitHub setting | Value |
-| --- | --- | --- |
-| `CLOUDFLARE_PAGES_PROJECT` | Variable | Direct Upload project name |
-| `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare account ID |
-| `CLOUDFLARE_API_TOKEN` | Secret | Account-scoped Cloudflare Pages Edit token |
+After merging, open [repository Pages settings](https://github.com/sreejithkvaliyapurayil/ignivaorg/settings/pages), choose **GitHub Actions** as the source, preserve the existing `www.ignivagroup.com` custom domain and enable **Enforce HTTPS** when available. Run **I-REX HTTPS on GitHub Pages** on `main` once. The workflow deploys both the existing homepage and the built app, keeping the app at [www.ignivagroup.com/i-rex/](https://www.ignivagroup.com/i-rex/). The Pages workflow needs no Cloudflare credentials.
 
-The existing IGNIVA site uses its own GitHub Pages deployment. The I-REX build deploys only its own `dist/`.
+For web Google sign-in, enable Google in Firebase Authentication, add `www.ignivagroup.com` to Firebase Authorised domains, and add the four `VITE_FIREBASE_*` variables below to GitHub before rerunning the deployment.
 
 Create the GitHub environment `irex-mobile-signing` and add these secrets:
 
@@ -74,8 +71,11 @@ Create the GitHub environment `irex-mobile-signing` and add these secrets:
 | `IOS_DISTRIBUTION_CERT_BASE64` | Base64 of Apple Distribution certificate and private key exported as PKCS#12 |
 | `IOS_DISTRIBUTION_CERT_PASSWORD` | PKCS#12 export password |
 | `IOS_PROVISIONING_PROFILE_BASE64` | Base64 of App Store distribution profile for `com.ignivagroup.irex`, matching the certificate |
+| `IOS_AD_HOC_PROFILE_BASE64` | Base64 of the ad hoc distribution profile matching the certificate and including each test iPhone's UDID |
 
 Encode binary secrets locally with `openssl base64 -A -in YOUR_FILE` and paste into GitHub Secrets. For production, restrict signing environment access to trusted release tags or protected branches. No store API keys are needed for this artifact workflow. Upload an AAB to Google Play internal testing and an IPA through Apple Transporter to App Store Connect for TestFlight or submission. Store accounts, app registration, app review and any production financial features require separate setup. The GitHub Actions run number sets both native build numbers; if the stores already contain higher numbers, initialise the new release pipeline accordingly before uploading.
+
+For an iPhone installer, register the device in the Apple Developer account, create the ad hoc profile, then dispatch with both `signed` and `ios_ad_hoc` enabled. Download `I-REX.ipa` and install it on a registered device with Xcode's Devices and Simulators or Apple Configurator on Mac. The App Store export is for TestFlight or submission. For Android, download `I-REX.apk` and open it on your test device.
 
 After merging to `main`, dispatch the mobile workflow from Actions, or push a signed-release tag once signing is configured:
 
@@ -114,4 +114,4 @@ Sign out and back in as the administrator. Open **Account → Infrastructure adm
 
 ## AI and robotics headlines
 
-The feed uses publisher RSS/Atom from BBC News, TechCrunch, The Verge and WIRED. I-REX displays each headline, publisher, date and original link. Run `python3 scripts/refresh-news.py` to update the local snapshot. The web workflow polls hourly and can also run manually on `main`. Deploying its output to the Cloudflare Pages project publishes the updated snapshot. To refresh an installed mobile build without rebuilding it, set the GitHub repository variable `VITE_IREX_NEWS_URL` to the deployed HTTPS `/news.json` URL before packaging.
+The feed uses publisher RSS/Atom from BBC News, TechCrunch, The Verge, WIRED, The Economic Times, ET Datacenters and The Robot Report. I-REX displays each headline, publisher, date and original link. Run `python3 scripts/refresh-news.py` to update the local snapshot. The web workflow polls hourly and can also run manually on `main`. GitHub Pages publishes the updated snapshot at `/i-rex/news.json`. To refresh an installed mobile build without rebuilding it, set the GitHub repository variable `VITE_IREX_NEWS_URL` to a different HTTPS news URL before packaging. The native workflow defaults to `https://www.ignivagroup.com/i-rex/news.json`.

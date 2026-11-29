@@ -3,6 +3,7 @@ export interface Headline {
   publisher: string;
   url: string;
   publishedAt: string;
+  topic?: string;
 }
 
 function isHeadline(value: unknown): value is Headline {
@@ -18,8 +19,12 @@ async function fetchNews(url: string, signal: AbortSignal) {
   if (!response.ok) throw new Error('News feed unavailable.');
   const payload: { articles?: unknown } = await response.json();
   if (!Array.isArray(payload.articles)) throw new Error('News feed format invalid.');
-  const cutoff = Date.now() - 14 * 86_400_000;
-  return payload.articles.filter(isHeadline).filter(article => Date.parse(article.publishedAt) >= cutoff);
+  const now = Date.now();
+  return payload.articles.filter(isHeadline).filter(article => {
+    const days = article.topic === 'india-data-centres' ? 90 : article.topic === 'robotics-startups' ? 30 : 14;
+    const published = Date.parse(article.publishedAt);
+    return published >= now - days * 86_400_000 && published <= now;
+  });
 }
 
 export async function readNews(signal: AbortSignal) {

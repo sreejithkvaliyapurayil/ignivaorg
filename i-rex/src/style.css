@@ -127,3 +127,29 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   .dashboard-cards .card .metrics,.dashboard-cards .card .progress{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+.entry-screen{min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#e0efea 0%,#f4f8f6 55%)}
+.entry-screen .top,.entry-screen .app-tabs,.entry-screen footer{display:none}
+.entry-screen main{display:grid;justify-items:center;align-content:center;min-height:100dvh;padding:48px 0}
+.entry-card{width:min(100%,420px);padding:38px 34px;text-align:center;background:#fff;border:1px solid #d6e6df;border-top:5px solid #075b54;border-radius:20px;box-shadow:0 18px 60px #073e3811}
+.entry-mark{display:block;border-radius:18px;margin:0 auto 20px}
+.entry-card h1{font-size:clamp(1.9rem,5vw,2.55rem);letter-spacing:-.05em;line-height:1.05;margin:10px 0}
+.entry-card p{margin:9px 0;color:var(--muted)}
+.entry-card .eyebrow{color:#075b54}
+.entry-primary{width:100%;margin:20px 0 4px;min-height:50px}
+.entry-secondary{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:4px;color:#075b54}
+.entry-note,.entry-footer{font-size:.85rem;color:var(--muted)}
+.entry-footer{margin:20px 14px 0;text-align:center}
+#account-status:empty{display:none}
+@media(max-width:640px){
+  .entry-screen main{width:min(100% - 34px,420px)}
+  .entry-card{padding:32px 20px}
+}
+
+.news-rail{grid-auto-flow:column;grid-auto-columns:calc((100% - 20px)/3);overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-color:#80a499 #e2ece7}
+.news-rail .news-item{min-width:0;scroll-snap-align:start;align-content:start}
+.news-rail a{overflow-wrap:anywhere}
+.news-topic{justify-self:start;color:#075b54;background:#e1f2ea;padding:4px 8px;border-radius:20px;font-size:.72rem;font-weight:700}
+.news-controls{display:flex;gap:8px;margin:8px 0 0}
+.news-controls button{background:#e3f1eb;border:1px solid #c5dbd0;color:#073e38}
+@media(max-width:760px){.news-rail{grid-auto-columns:84%}}

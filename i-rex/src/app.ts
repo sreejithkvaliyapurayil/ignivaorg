@@ -2,7 +2,6 @@ import './style.css';
 import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, watchInfrastructure } from './account';
 import type { Account, Infrastructure } from './account';
 import { readNews } from './news';
-import type { Headline } from './news';
 import { findOffering, offerings } from './catalog';
 import { limits, notice, quote, remaining, structureNames } from './domain';
 import type { Offering, Order, Structure, Tier } from './domain';
@@ -251,13 +250,35 @@ function accountView() {
     <div class="account-menu"><a href="#portfolio">Portfolio &amp; statements</a>
       <a href="#sandbox">Sandbox settings</a>
       ${account?.admin ? '<a href="#admin">Infrastructure admin console</a>' : ''}</div></section>`;
+  bindAccountButtons();
+}
+
+function entry() {
+  main.innerHTML = `<section class="entry-card" aria-labelledby="entry-title">
+    <img class="entry-mark" src="${import.meta.env.BASE_URL}irex-icon.png" alt="" width="72" height="72">
+    <p class="eyebrow">IGNIVA GROUP</p>
+    <h1 id="entry-title">Welcome to I-REX</h1>
+    <p>Igniva Realestate Exchange</p>
+    <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
+    ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
+    <p id="account-status" role="status"></p>
+    <a class="entry-secondary" href="#dashboard">Explore the sandbox</a>
+    </section><p class="entry-footer">An IGNIVA platform for exploring commercial infrastructure.</p>`;
+  bindAccountButtons();
+}
+
+function bindAccountButtons() {
   for (const [selector, action] of [['#google-in', signIn], ['#google-out', signOut]] as const) {
     const button = main.querySelector<HTMLButtonElement>(selector);
     const status = main.querySelector('#account-status')!;
     button?.addEventListener('click', async () => {
       button.disabled = true;
       status.textContent = 'Connecting…';
-      try { await action(); }
+      try {
+        await action();
+        if (selector === '#google-in' && ['','#home'].includes(location.hash)) location.hash = '#dashboard';
+        if (selector === '#google-out') location.hash = '#home';
+      }
       catch (error) {
         const code = (error as { code?: string }).code;
         status.textContent = code === 'auth/popup-blocked'
@@ -303,88 +324,123 @@ function adminView() {
   });
 }
 
-function mountNews(limit?: number) {
+const ticker = `<p class="news-status" data-news-status role="status">Loading headlines…</p>
+  <div class="news-list news-rail" data-news-list aria-label="Scrolling news headlines" tabindex="0"></div>
+  <div class="news-controls" data-news-controls hidden aria-label="News controls">
+    <button type="button" data-news-previous aria-label="Previous headline">←</button>
+    <button type="button" data-news-toggle>Pause scrolling</button>
+    <button type="button" data-news-next aria-label="Next headline">→</button>
+  </div>`;
+
+const topicLabels: Record<string, string> = {
+  'ai-companies': 'AI companies',
+  'india-data-centres': 'India data centres',
+  'robotics-startups': 'Robotics startups',
+  other: 'Technology',
+};
+
+function mountNews() {
   const list = main.querySelector<HTMLElement>('[data-news-list]')!;
   const status = main.querySelector<HTMLElement>('[data-news-status]')!;
+  const controls = main.querySelector<HTMLElement>('[data-news-controls]')!;
+  const toggle = main.querySelector<HTMLButtonElement>('[data-news-toggle]')!;
   const controller = new AbortController();
-  const button = main.querySelector<HTMLButtonElement>('[data-news-toggle]');
-  let articles: Headline[] = [];
-  let index = 0;
-  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches;
   let requestPending = false;
-  const display = () => {
-    if (!articles.length) {
-      list.replaceChildren();
-      status.textContent = 'Headlines are temporarily unavailable.';
-      if (button) button.hidden = true;
-      return;
-    }
-    status.textContent = '';
-    const visible = limit ? Array.from({ length: Math.min(limit, articles.length) }, (_, offset) =>
-      articles[(index + offset) % articles.length]) : articles;
-    list.replaceChildren(...visible.map(item => {
-      const card = document.createElement('article');
-      card.className = 'news-item';
-      const byline = document.createElement('small');
-      byline.textContent = item.publisher + ' · ' + new Date(item.publishedAt).toLocaleDateString('en-IN');
-      const link = document.createElement('a');
-      link.href = item.url;
-      link.rel = 'noopener noreferrer';
-      link.target = '_blank';
-      link.textContent = item.title;
-      card.append(byline, link);
-      return card;
-    }));
-    if (button) {
-      button.hidden = articles.length <= (limit ?? articles.length);
-      button.textContent = paused ? 'Resume rotation' : 'Pause rotation';
-    }
-  };
-  const refresh = async () => {
+  let current = '';
+
+  function move(direction: number) {
+    const max = list.scrollWidth - list.clientWidth;
+    if (max <= 1) return;
+    const starts = Array.from(list.children, child => {
+      const start = child.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+      return Math.min(max, start);
+    });
+    const next = direction > 0
+      ? starts.find(start => start > list.scrollLeft + 2) ?? 0
+      : [...starts].reverse().find(start => start < list.scrollLeft - 2) ?? max;
+    list.scrollTo({ left: next, behavior: motion.matches || next === 0 ? 'instant' : 'smooth' });
+  }
+
+  function updateToggle() {
+    toggle.textContent = paused ? 'Resume scrolling' : 'Pause scrolling';
+  }
+
+  async function refresh() {
     if (requestPending) return;
     requestPending = true;
     try {
-      articles = await readNews(controller.signal);
-      if (!list.contains(document.activeElement)) display();
+      const articles = await readNews(controller.signal);
+      const signature = JSON.stringify(articles);
+      if (signature === current || list.contains(document.activeElement)) return;
+      current = signature;
+      const offset = list.scrollLeft;
+      list.replaceChildren(...articles.map(item => {
+        const card = document.createElement('article');
+        card.className = 'news-item';
+        const topic = document.createElement('span');
+        topic.className = 'news-topic';
+        topic.textContent = topicLabels[item.topic ?? 'other'] ?? topicLabels.other;
+        const byline = document.createElement('small');
+        byline.textContent = item.publisher + ' · ' + new Date(item.publishedAt).toLocaleDateString('en-IN');
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.rel = 'noopener noreferrer';
+        link.target = '_blank';
+        link.textContent = item.title;
+        card.append(topic, link, byline);
+        return card;
+      }));
+      list.scrollLeft = offset;
+      status.textContent = articles.length ? '' : 'Headlines are temporarily unavailable.';
+      controls.hidden = articles.length < 2;
     } catch {
-      if (!controller.signal.aborted && !articles.length) display();
-    } finally { requestPending = false; }
-  };
-  button?.addEventListener('click', () => { paused = !paused; display(); });
-  const rotation = limit ? window.setInterval(() => {
-    if (paused || articles.length <= limit || list.matches(':hover') || list.contains(document.activeElement)) return;
-    index = (index + 1) % articles.length;
-    display();
-  }, 9000) : undefined;
+      if (!controller.signal.aborted && !list.children.length) status.textContent = 'Headlines are temporarily unavailable.';
+    } finally {
+      requestPending = false;
+    }
+  }
+
+  toggle.addEventListener('click', () => { paused = !paused; updateToggle(); });
+  controls.querySelector('[data-news-previous]')!.addEventListener('click', () => move(-1));
+  controls.querySelector('[data-news-next]')!.addEventListener('click', () => move(1));
+  updateToggle();
+  const rotation = window.setInterval(() => {
+    const bounds = list.getBoundingClientRect();
+    if (paused || bounds.bottom <= 0 || bounds.top >= innerHeight || document.hidden || list.contains(document.activeElement)) return;
+    move(1);
+  }, 5000);
   const refreshTimer = window.setInterval(() => { void refresh(); }, 5 * 60_000);
   void refresh();
   return () => { controller.abort(); window.clearInterval(rotation); window.clearInterval(refreshTimer); };
 }
 
-function home() {
+function dashboard() {
   main.innerHTML = landing + `<div class="home-links">
     <a href="#market"><span aria-hidden="true">▦</span>Infrastructure</a>
     <a href="#portfolio"><span aria-hidden="true">◫</span>Portfolio</a>
     <a href="#news"><span aria-hidden="true">≋</span>AI &amp; Robotics</a>
     <a href="#sandbox"><span aria-hidden="true">▷</span>Sandbox</a></div>
+    <section><div class="dashboard-heading"><h2>AI &amp; Robotics News</h2><a class="text-link" href="#news">All headlines ↗</a></div>
+    ${ticker}</section>
     <section><div class="dashboard-heading"><h2>IGNIVA infrastructure</h2><a class="text-link" href="#market">View all ↗</a></div>
     ${risk}<div class="cards dashboard-cards">${offerings.map(card).join('')}</div></section>
-    <section><div class="dashboard-heading"><h2>AI &amp; Robotics News</h2><a class="text-link" href="#news">All headlines ↗</a></div>
-    <p class="news-status" data-news-status>Loading headlines…</p><div class="news-list" data-news-list></div>
-    <p><button type="button" data-news-toggle hidden>Pause rotation</button></p></section>
     <section class="section-head"><p class="eyebrow">THE NAME</p><h2>I-REX</h2>
     <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Realestate</span></div><div><strong>X</strong> <span>Exchange</span></div></div></section>`;
-  disposeNews = mountNews(3);
+  disposeNews = mountNews();
 }
 
 function render() {
   disposeNews?.();
   disposeNews = undefined;
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
+  const entryScreen = page === 'home' && !account;
+  document.body.classList.toggle('entry-screen', entryScreen);
   const state = gateway.read();
   document.querySelector('.environment')!.textContent = state.active ? 'Sandbox on' : 'Browse mode';
   document.querySelectorAll('nav a').forEach(a => {
-    if (a.getAttribute('href') === '#' + page) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href') === '#' + page || (page === 'home' && a.getAttribute('href') === '#dashboard')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   if (page === 'market') marketplace();
@@ -394,8 +450,8 @@ function render() {
   else if (page === 'account') accountView();
   else if (page === 'admin') adminView();
   else if (page === 'news') {
-    main.innerHTML = heading('HEADLINES', 'AI &amp; Robotics News', 'Recent reporting from BBC News, TechCrunch, The Verge and WIRED.') +
-      '<p class="news-status" data-news-status>Loading headlines…</p><div class="news-list" data-news-list></div>';
+    main.innerHTML = heading('HEADLINES', 'AI &amp; Robotics News', 'AI companies, data centre projects in India, and robotics startups.') +
+      ticker;
     disposeNews = mountNews();
   }
   else if (page === 'receipt' && receipt && state.active && limits[state.tier]) {
@@ -404,7 +460,8 @@ function render() {
       ${metric('Demo units', String(receipt.units))}${metric('Simulated fee', money(receipt.fee))}
       ${metric('Acknowledged terms', receipt.terms)}</dl><a class="button" href="#portfolio">View portfolio</a></section>`;
   } else if (page === 'receipt') portfolio();
-  else home();
+  else if (entryScreen) entry();
+  else dashboard();
 }
 
 window.addEventListener('hashchange', () => {
@@ -417,7 +474,7 @@ render();
 
 watchAccount(profile => {
   account = profile;
-  if (['#account', '#admin'].includes(location.hash)) render();
+  if (['', '#home', '#account', '#admin'].includes(location.hash)) render();
 });
 watchInfrastructure(items => {
   catalogUnavailable = false;
