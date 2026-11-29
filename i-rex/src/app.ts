@@ -1,6 +1,6 @@
 import './style.css';
-import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, watchInfrastructure } from './account';
-import type { Account, Infrastructure } from './account';
+import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount } from './account';
+import type { Account } from './account';
 import { readNews } from './news';
 import { findOffering, offerings } from './catalog';
 import { limits, notice, quote, remaining, structureNames } from './domain';
@@ -23,8 +23,6 @@ const heading = (eyebrow: string, title: string, subtitle: string) =>
   `<header class="section-head"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${subtitle}</p></header>`;
 let receipt: Order | undefined;
 let account: Account | null = null;
-let infrastructure: Infrastructure[] = [];
-let catalogUnavailable = false;
 let disposeNews: (() => void) | undefined;
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
@@ -42,42 +40,7 @@ function card(offer: Offering) {
 }
 
 function marketplace() {
-  main.innerHTML = heading('SIMULATED OFFERINGS', 'Marketplace', 'Compare commercial asset classes and participation structures.') + risk +
-    `<form id="filters" class="filters">
-      ${field('Asset class', 'category', option('', 'All classes') + offerings.map(o => option(o.category)).join(''))}
-      ${field('Structure', 'structure', option('', 'Both structures') + Object.entries(structureNames).map(([key, value]) => option(key, value)).join(''))}
-      ${field('Minimum ticket at most', 'ticket', option('', 'Any amount') + [100000, 250000, 500000].map(v => option(String(v), money(v))).join(''))}
-      ${field('Illustrative annual yield at least', 'yield', option('', 'Any yield') + [8, 9, 10, 11].map(v => option(String(v * 100), v + '%')).join(''))}
-      ${field('Distribution frequency', 'frequency', option('', 'Any frequency') + ['Monthly', 'Quarterly', 'Annual'].map(v => option(v)).join(''))}
-      ${field('Tenure at most', 'tenure', option('', 'Any tenure') + [48, 60, 72, 84].map(v => option(String(v), v + ' months')).join(''))}
-      ${field('Lock-in at most', 'lock', option('', 'Any lock-in') + [18, 24, 36].map(v => option(String(v), v + ' months')).join(''))}
-      ${field('Funding progress at least', 'funded', option('', 'Any progress') + [25, 50, 75].map(v => option(String(v), v + '%')).join(''))}
-    </form><p role="status" id="result-count"></p><div id="cards" class="cards"></div>
-    <div id="additional-assets" class="cards"></div><p id="catalog-status" role="status"></p>`;
-  const filters = main.querySelector<HTMLFormElement>('#filters')!;
-  function filter() {
-    const values = new FormData(filters);
-    const state = gateway.read();
-    const results = offerings.filter(o =>
-      (!values.get('category') || values.get('category') === o.category) &&
-      (!values.get('structure') || values.get('structure') === o.structure) &&
-      (!values.get('ticket') || o.minimum <= Number(values.get('ticket'))) &&
-      o.yieldBps >= Number(values.get('yield')) &&
-      (!values.get('frequency') || values.get('frequency') === o.frequency) &&
-      (!values.get('tenure') || o.tenure <= Number(values.get('tenure'))) &&
-      (!values.get('lock') || o.lockIn <= Number(values.get('lock'))) &&
-      100 * (o.raise - remaining(o, state)) / o.raise >= Number(values.get('funded')));
-    main.querySelector('#result-count')!.textContent = `${results.length} simulated offerings`;
-    main.querySelector('#cards')!.innerHTML = results.map(card).join('');
-    const showListings = [...values.values()].every(value => value === '');
-    main.querySelector('#additional-assets')!.innerHTML = showListings ? dynamicAssets(infrastructure) : '';
-    main.querySelector('#catalog-status')!.textContent = catalogUnavailable ? 'Additional infrastructure listings are temporarily unavailable.' : '';
-    main.querySelector('#result-count')!.textContent += showListings && infrastructure.length
-      ? ` · ${infrastructure.length} informational listings` : '';
-  }
-  filters.addEventListener('change', filter);
-  filters.addEventListener('catalog-update', filter);
-  filter();
+  main.innerHTML = '<header class="section-head"><p>Compare commercial asset classes and participation structures.</p></header>' + risk;
 }
 
 function deal(offer: Offering) {
@@ -233,11 +196,6 @@ function settings() {
   dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'reset') { gateway.reset(); receipt = undefined; settings(); main.querySelector<HTMLElement>('#reset')?.focus(); }
   });
-}
-
-function dynamicAssets(items: Infrastructure[]) {
-  return items.map(item => `<article class="panel"><p class="eyebrow">${escapeHtml(item.category)} · ${escapeHtml(item.location)}</p>
-    <h2>${escapeHtml(item.name)}</h2><p>${escapeHtml(item.summary)}</p></article>`).join('');
 }
 
 function accountView() {
@@ -476,12 +434,4 @@ render();
 watchAccount(profile => {
   account = profile;
   if (['', '#home', '#account', '#admin'].includes(location.hash)) render();
-});
-watchInfrastructure(items => {
-  catalogUnavailable = false;
-  infrastructure = items;
-  main.querySelector('#filters')?.dispatchEvent(new Event('catalog-update'));
-}, () => {
-  catalogUnavailable = true;
-  main.querySelector('#filters')?.dispatchEvent(new Event('catalog-update'));
 });
