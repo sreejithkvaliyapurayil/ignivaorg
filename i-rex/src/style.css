@@ -156,3 +156,12 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 .news-controls{display:flex;gap:8px;margin:8px 0 0}
 .news-controls button{background:#e3f1eb;border:1px solid #c5dbd0;color:#073e38}
 @media(max-width:760px){.news-rail{grid-auto-columns:84%}}
+
+.onboarding-card{width:min(100%,520px)}
+.onboarding-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px}
+.onboarding-card button{margin-top:14px}
+.allotted-button{display:block;margin-top:12px}
+.entry-property{display:block;width:100%;aspect-ratio:2.2;object-fit:cover;border-radius:12px;margin:0 0 20px}
+@media(max-width:640px){
+  .dashboard-cards .allotted-card img{min-height:115px}
+}
