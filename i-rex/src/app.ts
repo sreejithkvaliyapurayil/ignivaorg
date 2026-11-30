@@ -399,7 +399,7 @@ function adminView() {
 const ignivaNews = [
   { title: 'IGNIVA launches Igniva Tech Island and I-REX App', publisher: 'Dhanam Online', url: 'https://dhanamonline.com/business-kerala/igniva-tech-island-kochi-investment-project-shhn' },
   { title: 'IGNIVA Group plans to invest ₹600 crore in Willingdon Island, Kochi', publisher: 'IGNIVA on Instagram', url: 'https://www.instagram.com/p/DgP98HVovbF/?cnvx=MWhlMnZpNG9wcTIxYQ==' },
-  { title: 'IGNIVA Group inaugurates Cochin Trade Centre with the SLK Season 3 launch and a Sid Sreeram concert', publisher: 'IGNIVA on Instagram', url: 'https://www.instagram.com/reel/DdRWFw4zR-V/?lqvp=MWhlbmFoYmRzYmZmdg==' },
+  { title: 'IGNIVA Group inaugurates Cochin Trade Centre with the SLK Season 3 launch and a Sid Sriram concert', publisher: 'IGNIVA on Instagram', url: 'https://www.instagram.com/reel/DdRWFw4zR-V/?lqvp=MWhlbmFoYmRzYmZmdg==' },
 ];
 
 const ticker = `<p class="news-status" data-news-status role="status">Loading headlines…</p>
