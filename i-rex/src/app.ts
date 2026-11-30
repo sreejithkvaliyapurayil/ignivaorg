@@ -3,6 +3,7 @@ import { terms, privacy } from './policies';
 import { addInfrastructure, googleConfigured, signIn, signOut, watchAccount, watchInfrastructure } from './account';
 import type { Account, Infrastructure } from './account';
 import { readNews } from './news';
+import type { Headline } from './news';
 import { findOffering, offerings } from './catalog';
 import type { CatalogOffering } from './catalog';
 import { limits, notice, distributionScenarios, quote, remaining, structureNames } from './domain';
@@ -157,7 +158,7 @@ function deal(offer: CatalogOffering) {
     <form id="allocation">
       <label>Allocation amount (INR)<input type="number" name="amount" required min="${offer.minimum}" step="${offer.unitPrice}" max="${offer.raise}" value="${offer.minimum}"></label>
       <div id="estimate" aria-live="polite"></div>
-      <fieldset id="eligibility"><legend>1. Demo eligibility</legend><p>${state.active ? state.tier + ' · ' + (limits[state.tier] ? 'Demo KYC verified' : 'Demo KYC pending') : 'Sandbox off'} · <a href="#sandbox">Manage sandbox tier</a></p></fieldset>
+      <fieldset id="eligibility"><legend>1. Demo eligibility</legend><p>${state.active ? state.tier + ' · ' + (limits[state.tier] ? 'Demo KYC verified' : 'Demo KYC pending') : 'Demo mode off'} · <a href="#sandbox">Manage demo tier</a></p></fieldset>
       <button type="button" id="review">Review allocation</button>
       <fieldset id="confirmation" hidden><legend>2. Structure and terms</legend>
         ${field('Participation structure', 'structure', option('', 'Select structure') + option(offer.structure, structureNames[offer.structure]))}
@@ -226,7 +227,7 @@ function portfolio() {
   const state = gateway.read();
   main.innerHTML = heading('INVESTOR LEDGER', 'Portfolio', 'Track simulated holdings, distributions and receipts.') + risk;
   if (!state.active || !limits[state.tier]) {
-    main.innerHTML += '<p>Open a verified demo session to view the sandbox ledger.</p><a class="button" href="#sandbox">Open sandbox settings</a>';
+    main.innerHTML += '<p>Open a verified demo session to view the demo ledger.</p><a class="button" href="#sandbox">Open demo settings</a>';
     return;
   }
   const invested = state.orders.reduce((sum, order) => sum + order.amount, 0);
@@ -248,15 +249,15 @@ function portfolio() {
   main.innerHTML += `<section class="panel"><dl class="metrics totals">${metric('Invested capital', money(invested))}
     ${metric('Simulated current value', money(value))}${metric('Illustrative accrued payout', money(accrued))}
     ${metric('Mock distributions paid', money(distributed))}</dl>
-    <p>Sandbox calendar · Month ${state.period}. Simulated values increase 0.2% of cost each month.</p>
+    <p>Demo calendar · Month ${state.period}. Simulated values increase 0.2% of cost each month.</p>
     <button id="payout" ${state.orders.length ? '' : 'disabled'}>Advance one month and process payouts</button></section>
     <section class="panel"><h2>Holdings</h2>${state.orders.length ? state.orders.map(o => {
       const offer = findOffering(o.offeringId);
       return `<div class="ledger-row"><div><strong>${offer.name}</strong><small>${structureNames[offer.structure]} · ${o.units} units</small></div>
         <div>${money(valuation(o))}<small>Cost ${money(o.amount)} · Fee ${money(o.fee)}</small></div>
         <button type="button" data-receipt="${o.id}">Receipt</button></div>`;
-    }).join('') : '<p>Your sandbox has no allocations yet.</p>'}</section>
-    <section class="panel"><h2>Transaction statement</h2><p>View entries here or export the sandbox statement as CSV.</p>
+    }).join('') : '<p>Your demo account has no allocations yet.</p>'}</section>
+    <section class="panel"><h2>Transaction statement</h2><p>View entries here or export the demo statement as CSV.</p>
     <button id="export">Download CSV</button>
     ${history.map(([date, label, source, amount]) => `<div class="ledger-row"><div><strong>${label}</strong><small>${source}</small></div>
       <time datetime="${date}">${new Date(date).toLocaleDateString('en-IN')}</time><strong>${money(Number(amount))}</strong></div>`).join('')}</section>`;
@@ -270,7 +271,7 @@ function portfolio() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'i-rex-sandbox-statement.csv';
+    link.download = 'i-rex-demo-statement.csv';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -278,14 +279,14 @@ function portfolio() {
 
 function settings() {
   const state = gateway.read();
-  main.innerHTML = heading('PLAY MODE', 'Sandbox settings', 'Test the investment journey with fictional data and a local demo ledger.') + risk +
-    `<section class="panel settings"><label class="check"><input id="mode" type="checkbox" role="switch" ${state.active ? 'checked' : ''}>Enable Sandbox play mode</label>
+  main.innerHTML = heading('PLAY MODE', 'Demo settings', 'Test the investment journey with fictional data and a local demo ledger.') + risk +
+    `<section class="panel settings"><label class="check"><input id="mode" type="checkbox" role="switch" ${state.active ? 'checked' : ''}>Enable demo mode</label>
     <label>Simulated investor tier<select id="tier" ${state.active ? '' : 'disabled'}>
       ${Object.keys(limits).map(tier => `<option ${tier === state.tier ? 'selected' : ''}>${tier}</option>`).join('')}
     </select></label><p>Demo KYC · ${limits[state.tier] && state.active ? 'Verified · Allocation limit ' + money(limits[state.tier]) : 'Pending'}</p>
-    <button id="reset" ${state.active ? '' : 'disabled'}>Reset sandbox ledger</button>
-    <dialog id="reset-dialog"><form method="dialog"><h2>Reset sandbox ledger?</h2><p>This clears allocations, mock payouts and the demo tier on this device.</p>
-    <button value="cancel" autofocus>Cancel</button> <button value="reset">Reset sandbox</button></form></dialog></section>`;
+    <button id="reset" ${state.active ? '' : 'disabled'}>Reset demo ledger</button>
+    <dialog id="reset-dialog"><form method="dialog"><h2>Reset demo ledger?</h2><p>This clears allocations, mock payouts and the demo tier on this device.</p>
+    <button value="cancel" autofocus>Cancel</button> <button value="reset">Reset demo</button></form></dialog></section>`;
   main.querySelector<HTMLInputElement>('#mode')!.addEventListener('change', event => {
     gateway.setMode((event.target as HTMLInputElement).checked);
     render();
@@ -315,10 +316,10 @@ function accountView() {
       <p>${account.admin ? 'Administrator' : 'Investor account'}</p>
       <button id="google-out">Sign out</button>`
       : `<h2>Sign in to I-REX</h2><button id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
-       ${googleConfigured ? '' : '<p>Google sign-in is awaiting configuration. You can explore the sandbox now.</p>'}`}
+       ${googleConfigured ? '' : '<p>Google sign-in is awaiting configuration. You can explore the demo now.</p>'}`}
     <p id="account-status" role="status"></p>
     <div class="account-menu"><a href="#portfolio">Portfolio &amp; statements</a>
-      <a href="#sandbox">Sandbox settings</a>
+      <a href="#sandbox">Demo settings</a>
       ${account?.admin ? '<a href="#admin">Infrastructure admin console</a>' : ''}</div></section>`;
   bindAccountButtons();
 }
@@ -332,7 +333,7 @@ function entry() {
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
     ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
     <p id="account-status" role="status"></p>
-    <a class="entry-secondary" href="#dashboard">Explore the sandbox</a>
+    <a class="entry-secondary" href="#dashboard">Explore the demo</a>
     </section><p class="entry-footer">An IGNIVA platform for exploring commercial infrastructure.</p>`;
   bindAccountButtons();
 }
@@ -393,6 +394,12 @@ function adminView() {
   });
 }
 
+const ignivaNews = [
+  { title: 'IGNIVA launches Igniva Tech Island and I-REX App', publisher: 'Dhanam Online', url: 'https://dhanamonline.com/business-kerala/igniva-tech-island-kochi-investment-project-shhn' },
+  { title: 'IGNIVA Group plans to invest ₹600 crore in Willingdon Island, Kochi', publisher: 'IGNIVA on Instagram', url: 'https://www.instagram.com/p/DgP98HVovbF/?cnvx=MWhlMnZpNG9wcTIxYQ==' },
+  { title: 'IGNIVA Group inaugurates Cochin Trade Centre with the SLK Season 3 launch and a Sid Sreeram concert', publisher: 'IGNIVA on Instagram', url: 'https://www.instagram.com/reel/DdRWFw4zR-V/?lqvp=MWhlbmFoYmRzYmZmdg==' },
+];
+
 const ticker = `<p class="news-status" data-news-status role="status">Loading headlines…</p>
   <div class="news-list news-rail" data-news-list aria-label="Scrolling news headlines" tabindex="0"></div>
   <div class="news-controls" data-news-controls hidden aria-label="News controls">
@@ -436,36 +443,40 @@ function mountNews() {
     toggle.textContent = paused ? 'Resume scrolling' : 'Pause scrolling';
   }
 
+  function renderNews(feed: Awaited<ReturnType<typeof readNews>> = []) {
+    const articles: (Omit<Headline, 'publishedAt'> & { publishedAt?: string })[] = [...ignivaNews, ...feed.filter(item => !ignivaNews.some(featured => featured.url === item.url))];
+    const signature = JSON.stringify(articles);
+    if (signature === current || list.contains(document.activeElement)) return;
+    current = signature;
+    const offset = list.scrollLeft;
+    list.replaceChildren(...articles.map(item => {
+      const card = document.createElement('article');
+      card.className = 'news-item';
+      const topic = document.createElement('span');
+      topic.className = 'news-topic';
+      topic.textContent = item.publishedAt ? (topicLabels[item.topic ?? 'other'] ?? topicLabels.other) : 'IGNIVA News';
+      const byline = document.createElement('small');
+      byline.textContent = item.publishedAt ? item.publisher + ' · ' + new Date(item.publishedAt).toLocaleDateString('en-IN') : item.publisher;
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      link.textContent = item.title;
+      card.append(topic, link, byline);
+      return card;
+    }));
+    list.scrollLeft = offset;
+    status.textContent = articles.length ? '' : 'Headlines are temporarily unavailable.';
+    controls.hidden = articles.length < 2;
+  }
+
   async function refresh() {
     if (requestPending) return;
     requestPending = true;
     try {
-      const articles = await readNews(controller.signal);
-      const signature = JSON.stringify(articles);
-      if (signature === current || list.contains(document.activeElement)) return;
-      current = signature;
-      const offset = list.scrollLeft;
-      list.replaceChildren(...articles.map(item => {
-        const card = document.createElement('article');
-        card.className = 'news-item';
-        const topic = document.createElement('span');
-        topic.className = 'news-topic';
-        topic.textContent = topicLabels[item.topic ?? 'other'] ?? topicLabels.other;
-        const byline = document.createElement('small');
-        byline.textContent = item.publisher + ' · ' + new Date(item.publishedAt).toLocaleDateString('en-IN');
-        const link = document.createElement('a');
-        link.href = item.url;
-        link.rel = 'noopener noreferrer';
-        link.target = '_blank';
-        link.textContent = item.title;
-        card.append(topic, link, byline);
-        return card;
-      }));
-      list.scrollLeft = offset;
-      status.textContent = articles.length ? '' : 'Headlines are temporarily unavailable.';
-      controls.hidden = articles.length < 2;
+      renderNews(await readNews(controller.signal));
     } catch {
-      if (!controller.signal.aborted && !list.children.length) status.textContent = 'Headlines are temporarily unavailable.';
+      // The permanent IGNIVA headlines remain visible if the feed fails.
     } finally {
       requestPending = false;
     }
@@ -481,6 +492,7 @@ function mountNews() {
     move(1);
   }, 5000);
   const refreshTimer = window.setInterval(() => { void refresh(); }, 5 * 60_000);
+  renderNews();
   void refresh();
   return () => { controller.abort(); window.clearInterval(rotation); window.clearInterval(refreshTimer); };
 }
@@ -494,7 +506,7 @@ function dashboard() {
     <a href="#market"><span aria-hidden="true">▦</span>Assets</a>
     <a href="#portfolio"><span aria-hidden="true">◫</span>Portfolio</a>
     <a href="#news"><span aria-hidden="true">≋</span>AI &amp; Robotics</a>
-    <a href="#sandbox"><span aria-hidden="true">▷</span>Sandbox</a></div>
+    <a href="#sandbox"><span aria-hidden="true">▷</span>Demo mode</a></div>
     <section><div class="dashboard-heading"><h2>AI &amp; Robotics News</h2><a class="text-link" href="#news">All headlines ↗</a></div>
     ${ticker}</section>
     <section><div class="dashboard-heading"><h2>Assets</h2><a class="text-link" href="#market">View all ↗</a></div>
@@ -538,7 +550,7 @@ function render() {
     disposeNews = mountNews();
   }
   else if (page === 'receipt' && receipt && state.active && limits[state.tier]) {
-    main.innerHTML = heading('SANDBOX RECEIPT', 'Allocation recorded', findOffering(receipt.offeringId).name) + risk +
+    main.innerHTML = heading('DEMO RECEIPT', 'Allocation recorded', findOffering(receipt.offeringId).name) + risk +
       `<section class="panel"><p class="receipt-id">${receipt.id}</p><dl class="metrics">${metric('Allocation', money(receipt.amount))}
       ${metric('Demo units', String(receipt.units))}${metric('Simulated fee', money(receipt.fee))}
       ${metric('Acknowledged terms', receipt.terms)}</dl><a class="button" href="#portfolio">View portfolio</a></section>`;
