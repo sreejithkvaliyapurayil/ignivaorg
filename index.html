@@ -93,6 +93,9 @@ body.menu-open .m-menu{opacity:1;visibility:visible;transition:opacity .45s var(
 body.menu-open{overflow:hidden}
 .m-menu ul{list-style:none;display:grid;gap:6px}
 .m-menu ul a{display:inline-block;font-family:var(--serif);font-size:clamp(2.6rem,11vw,4rem);line-height:1.1;letter-spacing:-.015em;opacity:0;transform:translateY(24px);transition:opacity .4s,transform .7s var(--ease),color .3s}
+.m-menu ul .about-menu-link{display:inline-flex;align-items:baseline;gap:.28em}
+.about-menu-link .about-menu-logo{height:.96em;width:auto;align-self:center;flex:none}
+.m-menu{overflow-y:auto;justify-content:safe center}
 .m-menu ul a:active{color:var(--gold)}
 body.menu-open .m-menu ul a{opacity:1;transform:none}
 body.menu-open .m-menu li:nth-child(2) a{transition-delay:.05s}
@@ -323,27 +326,31 @@ body.motion-unavailable.loading{overflow:auto}
 
 <!-- Nav -->
 <header class="nav">
-  <a href="#top" class="logo"><svg class="ig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="158 129 280 74" role="img" aria-label="IGNIVA"><path fill="#53b1b7" d="M216.32 172.28h-4.93v-30.31h4.93z"/><path fill="#53b1b7" d="M224.25 172.28h-4.93v-40.53h4.93z"/><path fill="#53b1b7" d="M231.83 172.28h-4.93v-34.54h4.93z"/><path fill="currentColor" d="M169.27 194.72h-8.46v-36.83h8.46z"/><path fill="currentColor" d="M322.71 194.36h-7.7v-36.65h7.7z"/><path fill="currentColor" d="M341.68 158.06h-8.7l21.09 36.42h8.28l20.15-36.42h-8.46l-15.33 28.37h-1.41z"/><path fill="currentColor" d="M424.02 194.72h8.69l-20.96-36.75h-8.28l-20.28 36.75h8.46L407 165.2h1.41z"/><path fill="currentColor" d="M287.42 158.07v25.89l-.91.01-26.68-25.9-1.25-.03v.03h-6.87v36.83h8.12l.06-26.27.84.05 26.69 26.22h8.08v-36.83z"/><path fill="currentColor" d="M231.86 174.39h-23.67v6.41h17.27c-1.7 7.39-8.3 12.9-16.21 12.9-9.2 0-16.65-7.45-16.65-16.65 0-9.11 7.31-16.5 16.39-16.64v-6.21c-12.21.3-22.02 10.28-22.02 22.56 0 7.33 3.5 13.84 8.91 17.96 3.79 2.89 8.53 4.61 13.66 4.61 5.14 0 9.88-1.72 13.67-4.61 4.4-3.35 7.52-8.27 8.54-13.92.23-1.31.37-2.66.37-4.04 0-1.14-.09-1.27-.25-2.37"/><path fill="currentColor" d="M430.49 151.86c0-.81-.59-1.29-1.6-1.29h-1.47v2.61h1.47c1.01 0 1.6-.49 1.6-1.32m-.56 1.81 1.35 2.07h-.77l-1.25-1.94h-1.83v1.94h-.74v-5.8h2.24c1.42 0 2.3.75 2.3 1.92 0 .89-.48 1.52-1.3 1.81m3.26-.86c0-2.55-1.92-4.51-4.51-4.51-2.6 0-4.55 2-4.55 4.53 0 2.54 1.95 4.54 4.52 4.54 2.55 0 4.54-2.01 4.54-4.56m.55 0c0 2.86-2.23 5.09-5.08 5.09-2.86 0-5.05-2.24-5.05-5.07 0-2.83 2.2-5.07 5.08-5.07 2.89 0 5.05 2.18 5.05 5.05"/></svg></a>
+  <a href="#top" class="logo"><svg class="ig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="158 129 280 74" role="img" aria-label="IGNIVA"><g id="igniva-menu-mark"><path fill="#53b1b7" d="M216.32 172.28h-4.93v-30.31h4.93z"/><path fill="#53b1b7" d="M224.25 172.28h-4.93v-40.53h4.93z"/><path fill="#53b1b7" d="M231.83 172.28h-4.93v-34.54h4.93z"/><path fill="currentColor" d="M169.27 194.72h-8.46v-36.83h8.46z"/><path fill="currentColor" d="M322.71 194.36h-7.7v-36.65h7.7z"/><path fill="currentColor" d="M341.68 158.06h-8.7l21.09 36.42h8.28l20.15-36.42h-8.46l-15.33 28.37h-1.41z"/><path fill="currentColor" d="M424.02 194.72h8.69l-20.96-36.75h-8.28l-20.28 36.75h8.46L407 165.2h1.41z"/><path fill="currentColor" d="M287.42 158.07v25.89l-.91.01-26.68-25.9-1.25-.03v.03h-6.87v36.83h8.12l.06-26.27.84.05 26.69 26.22h8.08v-36.83z"/><path fill="currentColor" d="M231.86 174.39h-23.67v6.41h17.27c-1.7 7.39-8.3 12.9-16.21 12.9-9.2 0-16.65-7.45-16.65-16.65 0-9.11 7.31-16.5 16.39-16.64v-6.21c-12.21.3-22.02 10.28-22.02 22.56 0 7.33 3.5 13.84 8.91 17.96 3.79 2.89 8.53 4.61 13.66 4.61 5.14 0 9.88-1.72 13.67-4.61 4.4-3.35 7.52-8.27 8.54-13.92.23-1.31.37-2.66.37-4.04 0-1.14-.09-1.27-.25-2.37"/><path fill="currentColor" d="M430.49 151.86c0-.81-.59-1.29-1.6-1.29h-1.47v2.61h1.47c1.01 0 1.6-.49 1.6-1.32m-.56 1.81 1.35 2.07h-.77l-1.25-1.94h-1.83v1.94h-.74v-5.8h2.24c1.42 0 2.3.75 2.3 1.92 0 .89-.48 1.52-1.3 1.81m3.26-.86c0-2.55-1.92-4.51-4.51-4.51-2.6 0-4.55 2-4.55 4.53 0 2.54 1.95 4.54 4.52 4.54 2.55 0 4.54-2.01 4.54-4.56m.55 0c0 2.86-2.23 5.09-5.08 5.09-2.86 0-5.05-2.24-5.05-5.07 0-2.83 2.2-5.07 5.08-5.07 2.89 0 5.05 2.18 5.05 5.05"/></g></svg></a>
   <ul>
     <li><a href="#portfolio">Portfolio</a></li>
     <li><a href="#verticals">Verticals</a></li>
     <li><a href="#journey">Journey</a></li>
     <li><a href="#island">Tech Island</a></li>
+    <li><a href="about.html">About IGNIVA</a></li>
   </ul>
   <a href="#contact" class="btn">Enquire <span class="arr">→</span></a>
   <button class="burger" aria-controls="m-menu" aria-expanded="false">Menu</button>
 </header>
 
 <!-- Phone menu -->
-<div class="m-menu" id="m-menu" aria-hidden="true">
+<nav class="m-menu" id="m-menu" aria-label="Mobile navigation" aria-hidden="true">
   <ul>
+    <li><a class="about-menu-link" href="about.html" aria-label="About IGNIVA">
+      About <svg class="about-menu-logo" viewBox="158 129 280 74" aria-hidden="true"><use href="#igniva-menu-mark"/></svg>
+    </a></li>
     <li><a href="#portfolio">Portfolio</a></li>
     <li><a href="#verticals">Verticals</a></li>
     <li><a href="#journey">Journey</a></li>
     <li><a href="#island">Tech Island</a></li>
   </ul>
   <a href="#contact" class="btn">Enquire <span class="arr">→</span></a>
-</div>
+</nav>
 
 <main id="top">
 
@@ -584,9 +591,12 @@ body.motion-unavailable.loading{overflow:auto}
   };
   burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
   mMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     setMenu(false);
-    const el = document.querySelector(a.getAttribute('href'));
+    const href = a.getAttribute('href');
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    const el = document.getElementById(href.slice(1));
     if (el) lenis ? lenis.scrollTo(el, { duration: 1.4 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }));
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
