@@ -334,8 +334,8 @@ function entry() {
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
     ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
     <p id="account-status" role="status"></p>
-    <div><a class="entry-secondary" href="#dashboard">Explore the demo</a></div>
     <div><a class="entry-secondary" href="${androidDownload}" download>Download Android APK (1.0.3)</a></div>
+    <div><a class="entry-secondary" href="#iphone">Download for iPhone Users</a></div>
     </section><p class="entry-footer">An IGNIVA platform for exploring commercial infrastructure.</p>`;
   bindAccountButtons();
 }
@@ -525,7 +525,7 @@ function render() {
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   const entryScreen = page === 'home' && !account;
   const needsOnboarding = account && !localStorage.getItem(onboardingKey(account.uid));
-  const showingOnboarding = Boolean(needsOnboarding && !['terms', 'privacy'].includes(page));
+  const showingOnboarding = Boolean(needsOnboarding && !['terms', 'privacy', 'iphone'].includes(page));
   document.body.classList.toggle('entry-screen', entryScreen || showingOnboarding);
   const state = gateway.read();
   document.querySelector<HTMLElement>('.environment')!.hidden = !state.active;
@@ -539,6 +539,14 @@ function render() {
     main.innerHTML = heading('I-REX', page === 'terms' ? 'Terms and Conditions' : 'Privacy Policy', 'Current preview and enquiry features') +
       `<section class="panel">${policy.map(([title, copy]) => `<h2>${title}</h2><p>${copy}</p>`).join('')}
         <a class="text-link" href="#home">Back to I-REX</a></section>`;
+  }
+  else if (page === 'iphone') {
+    main.innerHTML = heading('I-REX', 'Add I-REX to your iPhone', 'Add the I-REX web app to your Home Screen in three steps.') +
+      `<section class="panel"><ol>
+        <li>Open <a href="https://www.ignivagroup.com/i-rex/">I-REX</a> in Safari on your iPhone.</li>
+        <li>Tap <strong>Share</strong> (the square with an upward arrow), then scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>If you see <strong>Open as Web App</strong>, turn it on. Tap <strong>Add</strong>, then tap the new I-REX icon on your Home Screen.</li>
+      </ol><a class="text-link" href="#home">Back to I-REX</a></section>`;
   }
   else if (page === 'market') marketplace();
   else if (page === 'deal' && offerings.some(offer => offer.id === id)) deal(findOffering(id));
