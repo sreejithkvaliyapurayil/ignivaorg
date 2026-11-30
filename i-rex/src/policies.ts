@@ -1,4 +1,4 @@
-const contact = '<a href="mailto:ignivatechisland@gmail.com">ignivatechisland@gmail.com</a>';
+const contact = '<a href="mailto:info@ignivagroup.com">info@ignivagroup.com</a>';
 
 export const terms = [
   ['Platform access', 'These terms apply to the I-REX website and mobile app. Use your own account, keep your login secure, and provide accurate information when contacting I-REX. You must be at least 18 to make an allocation enquiry.'],

@@ -34,13 +34,13 @@ const allotted = [
   ['IGNIVA Airport Hotel', 'showcase/airport-hotel-sunset.webp'],
   ['Calicut Trade Centre', 'portfolio/calicut-arrival.webp'],
   ['Cochin Trade Centre Pvt Ltd', 'cochin-convention.webp'],
-  ['IGNIVA 4in Bazaar Tech Mall', 'portfolio/bazar-facade.webp'],
+  ['IGNIVA 4in Bazaar Tech Mall', asset('4in-bazaar.jpeg')],
   ['Calicut Beach Bay', 'portfolio/beach-bay-feature.webp'],
 ] as const;
 
 function assetCards() {
   return offerings.map(card).join('') + allotted.map(([name, photo]) => `<article class="card allotted-card">
-    <img src="https://www.ignivagroup.com/assets/${photo}" alt="" loading="lazy">
+    <img src="${new URL(photo, 'https://www.ignivagroup.com/assets/').href}" alt="" loading="lazy">
     <div class="card-body"><h2>${name}</h2><p class="pill">Allotted</p>
     <button class="allotted-button" type="button" disabled>Open deal room</button></div></article>`).join('');
 }
@@ -98,7 +98,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character =>
 
 function card(offer: Offering) {
   const funded = 100 * (offer.raise - remaining(offer, gateway.read())) / offer.raise;
-  return `<article class="card">
+  return `<article class="card" data-offering="${offer.id}">
     <img src="${asset(offer.image)}" alt="" loading="lazy">
     <div class="card-body"><p class="eyebrow">${offer.category} · ${offer.location}</p>
     <h2>${offer.name}</h2><p class="pill">${structureNames[offer.structure]}</p>
@@ -208,7 +208,7 @@ function deal(offer: CatalogOffering) {
         const body = ['Fractional ownership enquiry', 'Project: ' + offer.name,
           'Indicative amount: ' + money(amount), 'Account: ' + account.email,
           'Please contact me about the applicable documents and next steps.'].join('\r\n');
-        location.href = 'mailto:ignivatechisland@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        location.href = 'mailto:info@ignivagroup.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
         error.textContent = 'Send the draft from your email app to complete the request.';
         return;
       }
