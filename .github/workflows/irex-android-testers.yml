@@ -1,0 +1,64 @@
+name: I-REX Android tester release
+on: workflow_dispatch
+permissions:
+  contents: read
+env:
+  VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY || 'AIzaSyB96I2bSZoT54xwLB85Q1352OhHNuNSNE8' }}
+  VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || 'i-rex-b0a7c.firebaseapp.com' }}
+  VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || 'i-rex-b0a7c' }}
+  VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || '1:1088422562884:web:0ff20a5224223a4be9c011' }}
+  VITE_IREX_NEWS_URL: ${{ vars.VITE_IREX_NEWS_URL || 'https://www.ignivagroup.com/i-rex/news.json' }}
+  IREX_VERSION: '1.0.3'
+  IREX_BUILD_NUMBER: 1${{ github.run_number }}000
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    environment: irex-mobile-signing
+    defaults:
+      run:
+        working-directory: i-rex
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: i-rex/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Prepare Firebase configuration and verify signing identity
+        env:
+          CONFIG: ${{ secrets.FIREBASE_ANDROID_CONFIG_BASE64 }}
+          STORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          umask 077
+          printf %s "${CONFIG:?}" | base64 -d > android/app/google-services.json
+          printf %s "${STORE:?}" | base64 -d > "$RUNNER_TEMP/tester.keystore"
+          sha=$(keytool -exportcert -keystore "$RUNNER_TEMP/tester.keystore" -storepass:env STORE_PASS -alias "${ALIAS:?}" | sha1sum | cut -d' ' -f1)
+          jq -e --arg sha "$sha" '.project_info.project_id == env.VITE_FIREBASE_PROJECT_ID and any(.client[]; .client_info.android_client_info.package_name == "com.ignivagroup.irex" and any(.oauth_client[]; .client_type == 1 and (.android_info.certificate_hash | ascii_downcase) == $sha) and any(.oauth_client[]; .client_type == 3))' android/app/google-services.json
+      - run: npm ci && npm run lint && npm test && npm run native:android
+      - name: Build and sign installer
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          cd android
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/tester.keystore" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$RUNNER_TEMP/I-REX_1.0.3.apk" app/build/outputs/apk/release/app-release-unsigned.apk
+          "$bt/apksigner" verify "$RUNNER_TEMP/I-REX_1.0.3.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/I-REX_1.0.3.apk
+          archive: false
