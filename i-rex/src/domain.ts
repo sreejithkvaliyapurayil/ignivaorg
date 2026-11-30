@@ -102,7 +102,7 @@ export function remaining(offer: Offering, state: SandboxState) {
 }
 
 export function placeOrder(state: SandboxState, offer: Offering, request: OrderRequest, date: string) {
-  if (!state.active || !limits[state.tier]) throw new Error('Enable Sandbox and select a verified demo investor tier.');
+  if (!state.active || !limits[state.tier]) throw new Error('Enable demo mode and select a verified demo investor tier.');
   if (!request.acknowledged || request.offeringId !== offer.id || request.structure !== offer.structure) {
     throw new Error('Confirm the offering structure and acknowledge the simulation terms.');
   }

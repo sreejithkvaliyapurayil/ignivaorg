@@ -14,7 +14,7 @@ export function makeSandbox(storage: Pick<Storage, 'getItem' | 'setItem'>): Sand
     setMode(active) { save({ ...read(), active }); },
     setTier(tier) {
       const state = read();
-      if (!state.active) throw new Error('Enable Sandbox to switch investor tiers.');
+      if (!state.active) throw new Error('Enable demo mode to switch investor tiers.');
       save({ ...state, tier });
     },
     subscribe(request) {
@@ -39,7 +39,7 @@ export function makeSandbox(storage: Pick<Storage, 'getItem' | 'setItem'>): Sand
       save({ ...state, period, distributions: [...state.distributions, ...distributions] });
     },
     reset() {
-      if (!read().active) throw new Error('Enable Sandbox to reset it.');
+      if (!read().active) throw new Error('Enable demo mode to reset it.');
       save({ ...emptyState(), active: true });
     },
   };
