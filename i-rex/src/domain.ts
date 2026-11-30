@@ -29,7 +29,7 @@ export type Tier = 'Visitor' | 'Verified' | 'Institutional';
 export const limits: Record<Tier, number> = { Visitor: 0, Verified: 5_000_000, Institutional: 50_000_000 };
 export const periods: Record<Frequency, number> = { Monthly: 12, Quarterly: 4, Annual: 1 };
 export const termsVersion = 'sandbox-1';
-export const notice = 'Simulated figures and documents. No offer, funds, legal interests or financial advice. Real-world fractional and LLP structures and digital token or ledger representations depend on applicable jurisdiction, eligibility, KYC/AML verification and the governing offering memorandum and agreements. Distributions are uncertain and capital may be lost.';
+export const notice = 'Simulated figures and documents. No offer, funds, legal interests or financial advice. Real-world fractional and LLP structures and digital token or ledger representations depend on applicable jurisdiction, eligibility, KYC/AML verification and the governing offering memorandum and agreements.';
 
 export interface Order {
   id: string;
