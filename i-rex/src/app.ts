@@ -12,6 +12,7 @@ import { makeSandbox } from './sandbox';
 
 const main = document.querySelector<HTMLElement>('main')!;
 const landing = main.innerHTML;
+const androidDownload = import.meta.env.BASE_URL + 'downloads/I-REX_1.0.3.apk';
 const gateway = makeSandbox(localStorage);
 const money = (amount: number) => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 0,
@@ -333,7 +334,8 @@ function entry() {
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
     ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
     <p id="account-status" role="status"></p>
-    <a class="entry-secondary" href="#dashboard">Explore the demo</a>
+    <div><a class="entry-secondary" href="#dashboard">Explore the demo</a></div>
+    <div><a class="entry-secondary" href="${androidDownload}" download>Download Android APK (1.0.3)</a></div>
     </section><p class="entry-footer">An IGNIVA platform for exploring commercial infrastructure.</p>`;
   bindAccountButtons();
 }
