@@ -30,29 +30,10 @@ button{font:inherit;color:inherit}
 .line-mask{overflow:hidden;display:block;padding:.14em .06em .2em;margin:-.14em -.06em -.2em}
 .line-mask>span{display:block;will-change:transform}
 img.dim{filter:brightness(.93) saturate(.95)}
-/* nav (same as home) */
-.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,64px);transition:transform .6s var(--ease),background .4s,backdrop-filter .4s}
-.nav.scrolled{background:rgba(10,13,18,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.logo{display:inline-flex;align-items:center;line-height:0}.logo .ig-logo{height:30px;width:auto;display:block;color:currentColor}
-.nav ul{display:flex;gap:36px;list-style:none;font-size:.85rem}
-.nav ul a{position:relative;opacity:.8;transition:opacity .3s}.nav ul a:hover{opacity:1}
-.nav ul a::after{content:"";position:absolute;left:0;bottom:-4px;height:1px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
-.nav ul a:hover::after{transform:scaleX(1);transform-origin:left}
 .btn{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;border:1px solid var(--line);border-radius:100px;font-size:.82rem;letter-spacing:.04em;position:relative;overflow:hidden;isolation:isolate;transition:color .5s var(--ease),border-color .5s}
 .btn::before{content:"";position:absolute;left:0;top:50%;width:240%;aspect-ratio:1;background:var(--bone);border-radius:50%;translate:-50% -50%;transform:scale(0);opacity:0;transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .25s ease;z-index:-1}
 .btn:hover{color:var(--ink);border-color:var(--bone)}.btn:hover::before{transform:scale(1);opacity:1}
 .btn .arr{display:inline-block;transition:transform .5s var(--ease)}.btn:hover .arr{transform:translateX(4px) rotate(-45deg)}
-.burger{display:none;background:none;border:0;color:var(--bone);font:inherit;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;padding:10px 0}
-.nav .btn{padding:11px 20px}
-@media (max-width:860px){.nav ul,.nav .btn{display:none}.burger{display:block}}
-.m-menu{position:fixed;inset:0;z-index:99;background:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:44px;padding:96px clamp(16px,4vw,64px) 48px;overscroll-behavior:contain;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s}
-body.menu-open .m-menu{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
-body.menu-open{overflow:hidden}
-.m-menu ul{list-style:none;display:grid;gap:6px}
-.m-menu ul a{display:inline-block;font-family:var(--serif);font-size:clamp(2.6rem,11vw,4rem);line-height:1.1;letter-spacing:-.015em;opacity:0;transform:translateY(24px);transition:opacity .4s,transform .7s var(--ease),color .3s}
-.m-menu ul a:active{color:var(--gold)}
-body.menu-open .m-menu ul a{opacity:1;transform:none}
-.m-menu .btn{align-self:flex-start}
 /* footer (same as home) */
 .cta{padding-top:clamp(80px,14vh,160px);border-top:1px solid var(--line)}
 .cta-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
@@ -167,10 +148,6 @@ html{scroll-behavior:smooth;scroll-padding-top:82px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:5px}
 .skip{position:fixed;z-index:101;top:12px;left:12px;padding:12px 16px;background:var(--bone);color:var(--ink);transform:translateY(-160%)}
 .skip:focus{transform:none}
-.nav ul a[aria-current="page"]{opacity:1;color:var(--gold)}
-.m-menu{overflow-y:auto;justify-content:safe center}
-.m-menu[hidden],.burger[hidden]{display:none}
-body.menu-open .nav{background:var(--ink)}
 @media(max-width:420px){
   .p-title{font-size:clamp(3rem,11vw,3.6rem)}
   .stats .num{font-size:clamp(2rem,10vw,3rem)}
@@ -188,32 +165,26 @@ body.menu-open .nav{background:var(--ink)}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 </style>
+<link rel="stylesheet" href="/assets/igniva-menu.css">
+<script src="/assets/igniva-menu.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav" id="top">
-  <a aria-label='IGNIVA home' class='logo' href='/'><svg class="ig-logo" xmlns="http://www.w3.org/2000/svg" viewBox="158 129 280 74" role="img" aria-label="IGNIVA"><path fill="#53b1b7" d="M216.32 172.28h-4.93v-30.31h4.93z"/><path fill="#53b1b7" d="M224.25 172.28h-4.93v-40.53h4.93z"/><path fill="#53b1b7" d="M231.83 172.28h-4.93v-34.54h4.93z"/><path fill="currentColor" d="M169.27 194.72h-8.46v-36.83h8.46z"/><path fill="currentColor" d="M322.71 194.36h-7.7v-36.65h7.7z"/><path fill="currentColor" d="M341.68 158.06h-8.7l21.09 36.42h8.28l20.150-36.42h-8.46l-15.33 28.37h-1.41z"/><path fill="currentColor" d="M424.02 194.72h8.690l-20.96-36.75h-8.28l-20.28 36.75h8.46L407 165.2h1.410z"/><path fill="currentColor" d="M287.42 158.07v25.89l-.91.01-26.68-25.9-1.25-.03v.03h-6.87v36.83h8.12l.06-26.27.84.05 26.69 26.22h8.08v-36.83z"/><path fill="currentColor" d="M231.86 174.39h-23.67v6.41h17.27c-1.7 7.39-8.3 12.9-16.21 12.9-9.2 0-16.650-7.45-16.65-16.65 0-9.11 7.31-16.5 16.39-16.64v-6.21c-12.21.3-22.02 10.28-22.02 22.56 0 7.33 3.5 13.84 8.91 17.96 3.79 2.89 8.53 4.61 13.66 4.61 5.14 0 9.88-1.72 13.67-4.61 4.4-3.35 7.52-8.27 8.54-13.92.23-1.31.37-2.66.37-4.04 0-1.14-.09-1.27-.25-2.37"/><path fill="currentColor" d="M430.49 151.86c0-.81-.59-1.29-1.6-1.29h-1.47v2.61h1.47c1.01 0 1.6-.49 1.6-1.32m-.56 1.81 1.35 2.07h-.77l-1.25-1.94h-1.83v1.94h-.74v-5.8h2.24c1.42 0 2.3.75 2.3 1.92 0 .89-.48 1.52-1.3 1.81m3.26-.86c0-2.55-1.920-4.51-4.51-4.51-2.6 0-4.55 2-4.55 4.53 0 2.54 1.95 4.54 4.52 4.54 2.55 0 4.54-2.01 4.54-4.56m.55 0c0 2.86-2.23 5.090-5.08 5.090-2.86 0-5.05-2.24-5.05-5.07 0-2.83 2.2-5.07 5.08-5.07 2.89 0 5.05 2.18 5.05 5.05"/></svg></a>
-  <nav aria-label="Main navigation"><ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/#portfolio">Portfolio</a></li>
-    <li><a href="/#verticals">Verticals</a></li>
-    <li><a href="#journey">Journey</a></li>
-    <li><a href="https://www.ignivatechisland.com/">Tech Island</a></li>
-    <li><a href="about.html" aria-current="page">About</a></li>
-  </ul></nav>
-  <a class='btn' href="contact.html">Enquire <span class="arr">→</span></a>
-  <button class="burger" type="button" hidden aria-controls="m-menu" aria-expanded="false">Menu</button>
+<header class="igniva-header igniva-header-overlay">
+  <a class="igniva-menu-brand" href="/" aria-label="IGNIVA Group home"><img src="/assets/igniva-menu-mark.svg" alt="" width="280" height="74"></a>
+  <button class="igniva-menu-toggle" type="button" aria-controls="igniva-menu" aria-expanded="false" hidden>Menu</button>
+  <nav class="igniva-menu" id="igniva-menu" aria-label="Main navigation" data-lenis-prevent>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/about.html" aria-current="page">About <span class="igniva-menu-name">IGNIVA</span><img src="/assets/igniva-menu-mark.svg" alt="" width="280" height="74"></a></li>
+      <li><a href="/#portfolio">Portfolio</a></li>
+      <li><a href="/#verticals">Verticals</a></li>
+      <li><a href="/#journey">Journey</a></li>
+      <li><a href="/#island">Tech Island</a></li>
+    </ul>
+    <a class="igniva-menu-enquire" href="/contact.html">Enquire <span aria-hidden="true">→</span></a>
+  </nav>
 </header>
-<nav class="m-menu" id="m-menu" aria-label="Mobile navigation" hidden>
-  <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/#portfolio">Portfolio</a></li>
-    <li><a href="/#verticals">Verticals</a></li>
-    <li><a href="#journey">Journey</a></li>
-    <li><a href="https://www.ignivatechisland.com/">Tech Island</a></li>
-  </ul>
-  <a class='btn' href="contact.html">Enquire <span class="arr">→</span></a>
-</nav>
 <main id="main" tabindex="-1">
 <section class="p-hero short plain">
   <nav class="crumb" aria-label="Breadcrumb"><a href='/'>Home</a><i aria-hidden="true"></i><a href="projects.html">Portfolio</a><i aria-hidden="true"></i><span aria-current="page">About</span></nav>
@@ -265,63 +236,5 @@ body.menu-open .nav{background:var(--ink)}
   <div class="legal"><span>© 2026 IGNIVA Group</span><a href="#main" class="to-top">Back to top ↑</a></div>
 </footer>
 
-<script>
-  const header = document.querySelector('.nav');
-  const menuButton = document.querySelector('.burger');
-  const mobileMenu = document.getElementById('m-menu');
-  const mobile = window.matchMedia('(max-width: 860px)');
-
-  function setMenu(open) {
-    mobileMenu.hidden = !open;
-    document.body.classList.toggle('menu-open', open);
-    menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.textContent = open ? 'Close' : 'Menu';
-  }
-
-  function syncMenu() {
-    menuButton.hidden = !mobile.matches;
-    if (!mobile.matches) setMenu(false);
-  }
-
-  menuButton.addEventListener('click', () => {
-    setMenu(mobileMenu.hidden);
-    if (!mobileMenu.hidden) mobileMenu.querySelector('a').focus();
-  });
-
-  mobileMenu.addEventListener('click', event => {
-    const link = event.target.closest('a');
-    if (!link) return;
-    setMenu(false);
-    if (link.hash === '#journey') {
-      document.getElementById('journey').focus({preventScroll: true});
-    }
-  });
-
-  document.addEventListener('keydown', event => {
-    if (mobileMenu.hidden) return;
-    if (event.key === 'Escape') {
-      setMenu(false);
-      menuButton.focus();
-    }
-    if (event.key === 'Tab') {
-      const lastLink = mobileMenu.querySelector('.btn');
-      if (event.shiftKey && document.activeElement === menuButton) {
-        event.preventDefault();
-        lastLink.focus();
-      } else if (!event.shiftKey && document.activeElement === lastLink) {
-        event.preventDefault();
-        menuButton.focus();
-      }
-    }
-  });
-
-  mobile.addEventListener('change', syncMenu);
-  syncMenu();
-  function syncHeader() {
-    header.classList.toggle('scrolled', window.scrollY > 40);
-  }
-  window.addEventListener('scroll', syncHeader, {passive: true});
-  syncHeader();
-</script>
 </body>
 </html>
