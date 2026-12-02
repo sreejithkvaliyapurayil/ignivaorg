@@ -10,6 +10,7 @@ export const terms = [
 
 export const privacy = [
   ['Google sign-in', 'I-REX uses Google and Firebase Authentication to sign users in. The app uses your account identifier, display name, email and verified account information for sign-in, account display and access controls.'],
+  ['Android usage measurement', 'I-REX uses Google Analytics for Firebase to count app launches and version updates. Analytics may process an app instance identifier and technical information such as app version, device model and operating system. I-REX does not send sign-in details to Analytics and disables advertising ID collection and ad personalization signals. GitHub hosts the Android download and reports an aggregate download count.'],
   ['Device storage', 'Your browser or app stores demo preferences, simulated allocations and onboarding choices on your device. Clearing site or app data removes these local records.'],
   ['Allocation enquiries', 'If you send an enquiry, your mail app sends the project name, requested amount and contact email to ' + contact + ' for follow-up. Your mail provider processes the message. Please omit identity documents and bank details.'],
   ['External services', 'Project images and news links can load from other websites. Those services may receive connection information and apply their own privacy policies. The current app flow does not request KYC documents or banking details.'],

@@ -53,9 +53,37 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: ${{ runner.temp }}/igniva-pages
+  android-download:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APK_VERSION: '1.0.7'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the signed APK as a counted release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="irex-android-v$APK_VERSION"
+          file="I-REX_$APK_VERSION.apk"
+          apk="i-rex/public/downloads/$file"
+          digest="sha256:$(sha256sum "$apk" | cut -d ' ' -f 1)"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+              --title "I-REX Android $APK_VERSION" --notes "Signed I-REX Android tester APK."
+          fi
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq ".assets[] | select(.name == \"$file\") | .digest")
+          if [[ -z "$actual" ]]; then
+            gh release upload "$tag" "$apk"
+            actual=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq ".assets[] | select(.name == \"$file\") | .digest")
+          fi
+          test "$actual" = "$digest"
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, android-download]
     runs-on: ubuntu-latest
     permissions:
       pages: write

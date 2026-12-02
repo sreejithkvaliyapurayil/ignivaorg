@@ -102,3 +102,22 @@ Open **Account → Infrastructure admin console**, enter the property details an
 ## AI and robotics headlines
 
 The feed uses publisher RSS/Atom from BBC News, TechCrunch, The Verge, WIRED, The Economic Times, ET Datacenters and The Robot Report. I-REX displays each headline, publisher, date and original link. Run `python3 scripts/refresh-news.py` to update the local snapshot. The web workflow polls hourly and can also run manually on `main`. GitHub Pages publishes the updated snapshot at `/i-rex/news.json`. To refresh an installed mobile build without rebuilding it, set the GitHub repository variable `VITE_IREX_NEWS_URL` to a different HTTPS news URL before packaging. The native workflow defaults to `https://www.ignivagroup.com/i-rex/news.json`.
+
+
+### Android download and launch counts
+
+The website download button sends users to the GitHub release asset. In the
+[release API response](https://api.github.com/repos/sreejithkvaliyapurayil/ignivaorg/releases/tags/irex-android-v1.0.7),
+the APK asset's `download_count` is a cumulative count for that file. It includes
+verification downloads and repeat downloads. APKs distributed by other links
+or shared as files do not contribute to this count.
+
+For launches, use the [I-REX Firebase project](https://console.firebase.google.com/project/i-rex-b0a7c/analytics/app/dashboard).
+If Google Analytics is not linked, a project owner can enable it under
+**Project settings → Integrations → Google Analytics**. In Analytics, filter
+Events to the Android stream and relevant app version. Use `first_open` for
+first launches after installation or reinstallation, and `app_update` for
+first launches following an upgrade where Analytics can detect the upgrade.
+Older app versions without the SDK and installs that have never launched
+cannot be measured retroactively. Download and launch totals are aggregate
+and cannot be matched per person.
