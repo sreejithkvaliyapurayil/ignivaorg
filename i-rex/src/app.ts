@@ -536,25 +536,24 @@ function dashboard() {
     <section class="dashboard-section"><div class="dashboard-heading"><h2>In the news</h2><a class="text-link" href="#news">See all ↗</a></div>
       ${ticker}
     </section>
-    <dialog class="guide-story" aria-labelledby="guide-title"><form method="dialog"><button aria-label="Close guide">×</button></form>
-      <h2 id="guide-title"></h2><p data-guide-copy></p>
+    <dialog class="guide-story" aria-labelledby="guide-title">
+      <header class="guide-header">
+        <h2 id="guide-title"></h2>
+        <form method="dialog"><button aria-label="Close video">×</button></form>
+      </header>
       <div class="guide-video" data-guide-video></div>
-      <div class="guide-controls" aria-label="Choose a video">
-        ${guideReels.map((_, index) => `<button type="button" data-reel="${index}">Video ${index + 1}</button>`).join('')}
-      </div>
       <a class="text-link" data-open-reel target="_blank" rel="noopener noreferrer">Open in Instagram ↗</a>
     </dialog>
   </div>`;
   const recent = (localStorage.getItem('irex-recent-deals') ?? '').split(',')
     .map(id => offerings.find(offer => offer.id === id)).filter(offer => offer !== undefined);
   main.querySelector('[data-recent]')!.innerHTML = recent.length
-    ? recent.map(offer => `<a href="#deal/${offer.id}">${offer.name}</a>`).join('')
+    ? recent.map(offer => `<a href="#deal/${offer.id}"><img src="${asset(offer.image)}" alt="" loading="lazy"><span>${offer.name}</span></a>`).join('')
     : '<p>Properties you open will appear here.</p>';
 
   const story = main.querySelector<HTMLDialogElement>('.guide-story')!;
   const player = story.querySelector<HTMLElement>('[data-guide-video]')!;
   const instagramLink = story.querySelector<HTMLAnchorElement>('[data-open-reel]')!;
-  const reelButtons = [...story.querySelectorAll<HTMLButtonElement>('[data-reel]')];
   function showReel(index: number) {
     const url = reelUrl(guideReels[index]);
     const frame = document.createElement('iframe');
@@ -563,19 +562,16 @@ function dashboard() {
     frame.allow = 'fullscreen; encrypted-media; picture-in-picture';
     player.replaceChildren(frame);
     instagramLink.href = url;
-    reelButtons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
   }
 
   main.querySelectorAll<HTMLButtonElement>('[data-guide]').forEach(button => {
     button.addEventListener('click', () => {
       const index = Number(button.dataset.guide);
       story.querySelector('#guide-title')!.textContent = guideTopics[index][0];
-      story.querySelector('[data-guide-copy]')!.textContent = guideTopics[index][2];
       showReel(index % guideReels.length);
       story.showModal();
     });
   });
-  reelButtons.forEach((button, index) => button.addEventListener('click', () => showReel(index)));
   story.addEventListener('close', () => player.replaceChildren());
   disposeNews = mountNews();
 }
