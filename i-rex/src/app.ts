@@ -499,7 +499,7 @@ function mountNews() {
 }
 
 const guideTopics = [
-  ['Start', '?', 'Explore the available IGNIVA properties and open a deal room to review its terms.'],
+  ['I-REX', '?', 'Explore the available IGNIVA properties and open a deal room to review its terms.'],
   ['Listings', '▤', 'Each deal room shows the property, its participation structure and the applicable minimum.'],
   ['Returns', '▥', 'The figures in the app are illustrative. Review the governing documents for the terms of an offering.'],
   ['Ownership', '◈', 'Review the relevant agreement to understand the legal structure and participation rights.'],
@@ -507,10 +507,13 @@ const guideTopics = [
   ['Process', '→', 'Choose an asset, review the deal room and submit an enquiry when you are ready.'],
 ] as const;
 
+const guideReels = ['DgFsNYdB9Rq', 'DgCqOM-B32Q', 'Df7mYXbBh21'] as const;
+const reelUrl = (id: string) => `https://www.instagram.com/reel/${id}/`;
+
 function dashboard() {
   main.innerHTML = `<div class="reference-dashboard">
     <section class="dashboard-guides" aria-label="Investment guides">
-      ${guideTopics.map(([label, icon], index) => `<button type="button" data-guide="${index}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}
+      ${guideTopics.map(([label, icon], index) => `<button type="button" data-guide="${index}"><span class="guide-thumbnail" aria-hidden="true"><span>${icon}</span></span>${label}</button>`).join('')}
     </section>
     <section class="dashboard-section">
       <div class="dashboard-heading"><h2>Recently viewed</h2></div>
@@ -535,7 +538,11 @@ function dashboard() {
     </section>
     <dialog class="guide-story" aria-labelledby="guide-title"><form method="dialog"><button aria-label="Close guide">×</button></form>
       <h2 id="guide-title"></h2><p data-guide-copy></p>
-      <div class="guide-controls"><button type="button" data-guide-previous>Previous</button><button type="button" data-guide-next>Next</button></div>
+      <div class="guide-video" data-guide-video></div>
+      <div class="guide-controls" aria-label="Choose a video">
+        ${guideReels.map((_, index) => `<button type="button" data-reel="${index}">Video ${index + 1}</button>`).join('')}
+      </div>
+      <a class="text-link" data-open-reel target="_blank" rel="noopener noreferrer">Open in Instagram ↗</a>
     </dialog>
   </div>`;
   const recent = (localStorage.getItem('irex-recent-deals') ?? '').split(',')
@@ -545,20 +552,31 @@ function dashboard() {
     : '<p>Properties you open will appear here.</p>';
 
   const story = main.querySelector<HTMLDialogElement>('.guide-story')!;
-  let selected = 0;
-  function showGuide(index: number) {
-    selected = (index + guideTopics.length) % guideTopics.length;
-    story.querySelector('#guide-title')!.textContent = guideTopics[selected][0];
-    story.querySelector('[data-guide-copy]')!.textContent = guideTopics[selected][2];
+  const player = story.querySelector<HTMLElement>('[data-guide-video]')!;
+  const instagramLink = story.querySelector<HTMLAnchorElement>('[data-open-reel]')!;
+  const reelButtons = [...story.querySelectorAll<HTMLButtonElement>('[data-reel]')];
+  function showReel(index: number) {
+    const url = reelUrl(guideReels[index]);
+    const frame = document.createElement('iframe');
+    frame.title = `IGNIVA Instagram video ${index + 1}`;
+    frame.src = url + 'embed/';
+    frame.allow = 'fullscreen; encrypted-media; picture-in-picture';
+    player.replaceChildren(frame);
+    instagramLink.href = url;
+    reelButtons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
   }
+
   main.querySelectorAll<HTMLButtonElement>('[data-guide]').forEach(button => {
     button.addEventListener('click', () => {
-      showGuide(Number(button.dataset.guide));
+      const index = Number(button.dataset.guide);
+      story.querySelector('#guide-title')!.textContent = guideTopics[index][0];
+      story.querySelector('[data-guide-copy]')!.textContent = guideTopics[index][2];
+      showReel(index % guideReels.length);
       story.showModal();
     });
   });
-  story.querySelector('[data-guide-previous]')!.addEventListener('click', () => showGuide(selected - 1));
-  story.querySelector('[data-guide-next]')!.addEventListener('click', () => showGuide(selected + 1));
+  reelButtons.forEach((button, index) => button.addEventListener('click', () => showReel(index)));
+  story.addEventListener('close', () => player.replaceChildren());
   disposeNews = mountNews();
 }
 
