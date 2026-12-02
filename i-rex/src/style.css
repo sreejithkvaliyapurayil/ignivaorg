@@ -321,3 +321,25 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 .dashboard-brand strong { font: 900 clamp(3rem, 9vw, 5rem)/1 system-ui, sans-serif; letter-spacing: -.09em; color: #f4fff8; }
 .dashboard-brand strong span { color: #b9e296; }
 .dashboard-brand p { margin: .5rem 0 0; }
+
+.regional-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.regional-grid .regional-tile { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:.25rem; background:white; border:1px solid #dde5e2; padding:clamp(.8rem,2vw,1.3rem); }
+.regional-tile img { width:4.3rem; height:4.3rem; margin-bottom:.6rem; border-radius:.7rem; }
+.regional-grid .regional-tile strong { align-self:auto; font-size:1rem; }
+.regional-tile small,.section-note,.opportunity-list small { color:#546960; }
+.section-note { margin:.25rem 0 1rem; }
+.opportunity-list { border:1px solid #dde5e2; border-radius:1rem; padding:0 .8rem; background:white; }
+.opportunity-list a { display:grid; grid-template-columns:2.8rem minmax(0,1fr) minmax(5rem,30%); gap:.65rem; align-items:center; padding:1rem 0; color:#193b33; text-decoration:none; }
+.opportunity-list a + a { border-top:1px dashed #d4dfd8; }
+.opportunity-list img { width:2.8rem; height:2.8rem; object-fit:cover; border-radius:.55rem; }
+.opportunity-list small { display:block; font-size:.76rem; line-height:1.3; }
+.opportunity-list a span:last-child { text-align:right; }
+.opportunity-list b { color:#076659; }
+.brand-launch { position:fixed; inset:0; z-index:9999; display:grid; place-content:center; text-align:center; padding:2rem; background:radial-gradient(ellipse at 48% 75%,#154c41,#061c19 75%); color:white; pointer-events:none; animation:launch-close .22s ease 2s forwards; }
+.brand-launch div { animation:launch-rise .55s ease-out both; }
+.brand-launch img { width:clamp(10rem,45vw,17rem); }
+.brand-launch p { max-width:25ch; margin:1.25rem auto; color:#e1e9da; font-size:clamp(1rem,3vw,1.4rem); }
+@keyframes launch-rise { from { opacity:0; transform:translateY(.65rem); } to { opacity:1; transform:none; } }
+@keyframes launch-close { to { opacity:0; visibility:hidden; } }
+@media (prefers-reduced-motion:reduce) { .brand-launch div { animation:none; } .brand-launch { animation-duration:.001s; } }
+@media (min-width:760px) { .regional-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
