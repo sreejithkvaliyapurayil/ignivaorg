@@ -1,0 +1,55 @@
+name: I-REX Android local signing build
+on:
+  pull_request:
+    paths: [".github/workflows/irex-android-local-signing.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY || 'AIzaSyB96I2bSZoT54xwLB85Q1352OhHNuNSNE8' }}
+  VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || 'i-rex-b0a7c.firebaseapp.com' }}
+  VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || 'i-rex-b0a7c' }}
+  VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || '1:1088422562884:web:0ff20a5224223a4be9c011' }}
+  VITE_IREX_NEWS_URL: ${{ vars.VITE_IREX_NEWS_URL || 'https://www.ignivagroup.com/i-rex/news.json' }}
+  IREX_VERSION: '1.0.3'
+  IREX_BUILD_NUMBER: 1${{ github.run_number }}000
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: i-rex
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: i-rex/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Configure Android OAuth
+        run: |
+          cat > android/app/google-services.json <<'JSON'
+          {"project_info": {"project_number": "1088422562884", "project_id": "i-rex-b0a7c", "storage_bucket": "i-rex-b0a7c.firebasestorage.app"}, "client": [{"client_info": {"mobilesdk_app_id": "1:1088422562884:android:027c0b8004b87ca9e9c011", "android_client_info": {"package_name": "com.ignivagroup.irex"}}, "oauth_client": [{"client_id": "1088422562884-cr9qtcof4jshdath3jmgq75cfq0hufeh.apps.googleusercontent.com", "client_type": 3}], "api_key": [{"current_key": "AIzaSyB96I2bSZoT54xwLB85Q1352OhHNuNSNE8"}]}], "configuration_version": "1"}
+          JSON
+      - run: npm ci && npm run lint && npm test && npm run native:android
+      - name: Build unsigned installer for local signing
+        run: |
+          cd android
+          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+          mkdir -p "$RUNNER_TEMP/irex-signing"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/irex-signing/"
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" "$RUNNER_TEMP/irex-signing/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: irex-local-signing-build
+          path: ${{ runner.temp }}/irex-signing
+          if-no-files-found: error
