@@ -8,7 +8,7 @@ env:
   VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || 'i-rex-b0a7c' }}
   VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || '1:1088422562884:web:0ff20a5224223a4be9c011' }}
   VITE_IREX_NEWS_URL: ${{ vars.VITE_IREX_NEWS_URL || 'https://www.ignivagroup.com/i-rex/news.json' }}
-  IREX_VERSION: '1.0.4'
+  IREX_VERSION: '1.0.5'
   IREX_BUILD_NUMBER: 14${{ github.run_number }}00
 jobs:
   android:
