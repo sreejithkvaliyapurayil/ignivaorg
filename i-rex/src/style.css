@@ -243,3 +243,22 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 .guide-video { display: grid; justify-items: center; }
 .guide-video iframe { display: block; width: min(100%, 540px); height: 100%; border: 0; background: white; border-radius: .65rem; }
 .guide-story .text-link { color: #fff; justify-self: center; padding: .5rem; }
+
+.dashboard-properties .property-tile { display: grid; justify-items: center; align-content: start; gap: .55rem; text-align: center; flex: 0 0 9rem; padding: .85rem .6rem; color: inherit; background: white; border: 1px solid #e9e5d8; border-radius: .9rem; scroll-snap-align: start; }
+.property-tile img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; }
+.property-tile strong { font-size: .82rem; }
+.rewards-rail { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .25rem .15rem .75rem; }
+.promotion-tile { flex: 0 0 min(82%, 19rem); scroll-snap-align: start; border: 1px solid #e1eae6; border-radius: 1rem; padding: 1rem; background: #fff; }
+.promotion-tile img { width: 3rem; height: 3rem; object-fit: contain; border-radius: .65rem; }
+.promotion-tile img.manager-photo { width: 5rem; height: 5rem; object-fit: cover; }
+.promotion-icon { font-size: 2rem; }
+.promotion-tile h3 { font-size: 1rem; }
+.regional-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .65rem; }
+.regional-tile { display: grid; gap: .4rem; padding: .8rem; background: #f5f8f6; color: #132520; border-radius: .7rem; }
+.regional-tile span { color: #075b54; font-size: 1.5rem; }
+.regional-map { display: block; width: 100%; height: clamp(15rem, 45vw, 24rem); border: 0; border-radius: .7rem; }
+.publisher-mark { width: 1rem; height: 1rem; object-fit: contain; vertical-align: middle; margin-inline-end: .4rem; }
+.dashboard-brand { background: #f2f4f3; padding: 2rem 1rem; }
+.dashboard-brand strong { font: 900 clamp(3rem, 9vw, 5rem)/1 system-ui, sans-serif; letter-spacing: -.09em; color: #17463e; }
+.dashboard-brand strong span { color: #438d80; }
+.dashboard-brand p { margin: .5rem 0 0; }

@@ -463,6 +463,14 @@ function mountNews() {
       link.rel = 'noopener noreferrer';
       link.target = '_blank';
       link.textContent = item.title;
+      const sourceHost = new URL(item.url).hostname.replace(/^www\./, '');
+      const mark = document.createElement('img');
+      mark.className = 'publisher-mark';
+      mark.alt = '';
+      mark.loading = 'lazy';
+      mark.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(sourceHost) + '.ico';
+      mark.addEventListener('error', () => mark.remove(), { once: true });
+      byline.prepend(mark);
       card.append(topic, link, byline);
       return card;
     }));
@@ -510,6 +518,37 @@ const guideTopics = [
 const guideReels = ['DgFsNYdB9Rq', 'DgCqOM-B32Q', 'Df7mYXbBh21'] as const;
 const reelUrl = (id: string) => `https://www.instagram.com/reel/${id}/`;
 
+const regions = [
+  { id: 'india', name: 'India', bounds: [67, 6, 98, 37], zoom: 5, center: [22, 80] },
+  { id: 'south-india', name: 'South India', bounds: [73, 7, 85, 20], zoom: 6, center: [14, 78] },
+  { id: 'kerala', name: 'Kerala', bounds: [74.7, 8.1, 77.6, 12.9], zoom: 7, center: [10.5, 76.3] },
+] as const;
+
+function regionalBaskets(selected?: string) {
+  const region = regions.find(item => item.id === selected);
+  if (!region) {
+    return regions.map(item => `<a class="regional-tile" href="#baskets/${item.id}"><span aria-hidden="true">⌖</span><strong>${item.name} Basket</strong></a>`).join('');
+  }
+  const map = 'https://www.openstreetmap.org/export/embed.html?bbox=' + region.bounds.join('%2C') + '&amp;layer=mapnik';
+  return `<section class="dashboard-section"><h1>${region.name} Basket</h1>
+    <iframe class="regional-map" title="Map of ${region.name}" src="${map}" loading="lazy"></iframe>
+    <p>Current IGNIVA listings in this region are in Kerala.</p>
+    <div class="dashboard-properties">${offerings.map(card).join('')}</div>
+    <a href="#baskets">See all baskets</a></section>`;
+}
+
+function circularProperties() {
+  const photos = [
+    ...offerings.map(offer => ({ name: offer.name, photo: asset(offer.image), id: offer.id })),
+    ...allotted.map(([name, photo]) => ({ name, photo: new URL(photo, 'https://www.ignivagroup.com/assets/').href, id: '' })),
+  ];
+  return photos.map(({ name, photo, id }) => {
+    const contents = `<img src="${photo}" alt="" loading="lazy"><strong>${name}</strong>`;
+    return id ? `<a class="property-tile" href="#deal/${id}">${contents}</a>`
+      : `<div class="property-tile">${contents}<span class="pill">Allotted</span></div>`;
+  }).join('');
+}
+
 function dashboard() {
   main.innerHTML = `<div class="reference-dashboard">
     <section class="dashboard-guides" aria-label="Investment guides">
@@ -521,21 +560,31 @@ function dashboard() {
     </section>
     <section class="dashboard-section recently-added">
       <div class="dashboard-heading"><h2>Newly added properties</h2><a href="#market">See all ↗</a></div>
-      <div class="dashboard-properties">${offerings.map(card).join('')}</div>
+      <div class="dashboard-properties">${circularProperties()}</div>
     </section>
     <section class="dashboard-section"><h2>Ownership &amp; security</h2>${risk}
       <a class="text-link" href="#terms">View terms and conditions</a>
     </section>
-    <section class="dashboard-section dashboard-help"><h2>Need help investing?</h2>
-      <div class="panel"><strong>Talk to the IGNIVA team</strong><p>Ask about a property or how participation works.</p>
-      <a class="button" href="mailto:info@ignivagroup.com">Contact the team</a></div>
+    <section class="dashboard-section"><h2>Need help investing?</h2>
+      <div class="rewards-rail">
+        <article class="promotion-tile"><img class="manager-photo" src="https://images.pexels.com/photos/1181524/pexels-photo-1181524.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=360" alt="" loading="lazy">
+          <h3>Talk to your investment manager</h3><a class="button" href="mailto:info@ignivagroup.com">Request a call</a></article>
+        <article class="promotion-tile"><img src="https://icons.duckduckgo.com/ip3/whatsapp.com.ico" alt="" loading="lazy">
+          <h3>Connect with us on WhatsApp</h3><a class="button" href="https://wa.me/919645614820" target="_blank" rel="noopener noreferrer">Open WhatsApp</a></article>
+        <article class="promotion-tile"><img src="https://icons.duckduckgo.com/ip3/instagram.com.ico" alt="" loading="lazy">
+          <h3>Follow us on Instagram</h3><a class="button" href="https://www.instagram.com/igniva_techisland/" target="_blank" rel="noopener noreferrer">Follow</a></article>
+        <article class="promotion-tile"><span class="promotion-icon" aria-hidden="true">♧</span><h3>Invite a friend</h3>
+          <p>Proposed offer · Gift ₹1,000 and earn ₹1,000. Offer details pending.</p>
+          <a class="button" href="https://wa.me/?text=Explore%20I-REX%3A%20https%3A%2F%2Fwww.ignivagroup.com%2Fi-rex%2F" target="_blank" rel="noopener noreferrer">Share I-REX</a></article>
+      </div>
     </section>
-    <section class="dashboard-section dashboard-social"><div><h2>Follow us on Instagram</h2><p>See the latest from IGNIVA Tech Island.</p></div>
-      <a class="button" href="https://www.instagram.com/igniva_techisland/" target="_blank" rel="noopener noreferrer">Follow</a>
+    <section class="dashboard-section"><div class="dashboard-heading"><h2>Curated baskets</h2><a href="#baskets">See all ↗</a></div>
+      <div class="regional-grid">${regionalBaskets()}</div>
     </section>
     <section class="dashboard-section"><div class="dashboard-heading"><h2>In the news</h2><a class="text-link" href="#news">See all ↗</a></div>
       ${ticker}
     </section>
+    <section class="dashboard-brand" aria-label="I-REX"><strong>I-REX<span>.</span></strong><p>Real places. A closer connection to the places we build.</p></section>
     <dialog class="guide-story" aria-labelledby="guide-title">
       <header class="guide-header">
         <h2 id="guide-title"></h2>
@@ -605,6 +654,10 @@ function render() {
         <li>Tap <strong>Share</strong> (the square with an upward arrow), then scroll down and tap <strong>Add to Home Screen</strong>.</li>
         <li>If you see <strong>Open as Web App</strong>, turn it on. Tap <strong>Add</strong>, then tap the new I-REX icon on your Home Screen.</li>
       </ol><a class="text-link" href="#home">Back to I-REX</a></section>`;
+  }
+  else if (page === 'baskets') {
+    main.innerHTML = id ? regionalBaskets(id) : heading('I-REX', 'Curated baskets', 'Explore properties by region.') +
+      `<div class="regional-grid">${regionalBaskets()}</div>`;
   }
   else if (page === 'market') marketplace();
   else if (page === 'deal' && offerings.some(offer => offer.id === id)) {
