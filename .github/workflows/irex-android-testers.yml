@@ -8,8 +8,8 @@ env:
   VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID || 'i-rex-b0a7c' }}
   VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || '1:1088422562884:web:0ff20a5224223a4be9c011' }}
   VITE_IREX_NEWS_URL: ${{ vars.VITE_IREX_NEWS_URL || 'https://www.ignivagroup.com/i-rex/news.json' }}
-  IREX_VERSION: '1.0.3'
-  IREX_BUILD_NUMBER: 1${{ github.run_number }}000
+  IREX_VERSION: '1.0.4'
+  IREX_BUILD_NUMBER: 14${{ github.run_number }}00
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -46,7 +46,11 @@ jobs:
           printf %s "${STORE:?}" | base64 -d > "$RUNNER_TEMP/tester.keystore"
           sha=$(keytool -exportcert -keystore "$RUNNER_TEMP/tester.keystore" -storepass:env STORE_PASS -alias "${ALIAS:?}" | sha1sum | cut -d' ' -f1)
           jq -e --arg sha "$sha" '.project_info.project_id == env.VITE_FIREBASE_PROJECT_ID and any(.client[]; .client_info.android_client_info.package_name == "com.ignivagroup.irex" and any(.oauth_client[]; .client_type == 1 and (.android_info.certificate_hash | ascii_downcase) == $sha) and any(.oauth_client[]; .client_type == 3))' android/app/google-services.json
-      - run: npm ci && npm run lint && npm test && npm run native:android
+      - run: npm ci && npm run lint && npm test && npm run build
+      - name: Sync web assets without the website’s downloadable APKs
+        run: |
+          rm -rf dist/downloads
+          npx cap sync android
       - name: Build and sign installer
         env:
           STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -56,9 +60,9 @@ jobs:
           cd android
           ./gradlew --no-daemon testReleaseUnitTest assembleRelease
           bt="$ANDROID_HOME/build-tools/36.0.0"
-          "$bt/apksigner" sign --ks "$RUNNER_TEMP/tester.keystore" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$RUNNER_TEMP/I-REX_1.0.3.apk" app/build/outputs/apk/release/app-release-unsigned.apk
-          "$bt/apksigner" verify "$RUNNER_TEMP/I-REX_1.0.3.apk"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/tester.keystore" --ks-key-alias "$ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out "$RUNNER_TEMP/I-REX_${IREX_VERSION}.apk" app/build/outputs/apk/release/app-release-unsigned.apk
+          "$bt/apksigner" verify "$RUNNER_TEMP/I-REX_${IREX_VERSION}.apk"
       - uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/I-REX_1.0.3.apk
+          path: ${{ runner.temp }}/I-REX_${{ env.IREX_VERSION }}.apk
           archive: false
