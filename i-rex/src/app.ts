@@ -527,7 +527,7 @@ const regions = [
 function regionalBaskets(selected?: string) {
   const region = regions.find(item => item.id === selected);
   if (!region) {
-    return regions.map(item => `<a class="regional-tile" href="#baskets/${item.id}"><span aria-hidden="true">⌖</span><strong>${item.name} Basket</strong></a>`).join('');
+    return regions.map(item => `<a class="regional-tile" href="#baskets/${item.id}"><span class="regional-icon" aria-hidden="true">⌖</span><strong>${item.name} Basket</strong><span class="regional-arrow" aria-hidden="true">↗</span></a>`).join('');
   }
   const map = 'https://www.openstreetmap.org/export/embed.html?bbox=' + region.bounds.join('%2C') + '&amp;layer=mapnik';
   return `<section class="dashboard-section"><h1>${region.name} Basket</h1>
@@ -566,7 +566,7 @@ function dashboard() {
       <a class="text-link" href="#terms">View terms and conditions</a>
     </section>
     <section class="dashboard-section"><h2>Need help investing?</h2>
-      <div class="rewards-rail">
+      <div class="dashboard-support-grid">
         <article class="promotion-tile"><img class="manager-photo" src="https://images.pexels.com/photos/1181524/pexels-photo-1181524.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=360" alt="" loading="lazy">
           <h3>Talk to your investment manager</h3><a class="button" href="mailto:info@ignivagroup.com">Request a call</a></article>
         <article class="promotion-tile"><img src="https://icons.duckduckgo.com/ip3/whatsapp.com.ico" alt="" loading="lazy">
