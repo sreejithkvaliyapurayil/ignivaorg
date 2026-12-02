@@ -228,11 +228,12 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 }
 .dashboard-properties, .dashboard-recent { padding: .25rem .2rem .55rem; }
 .dashboard-guides button {
-  display: grid; justify-items: center; align-content: start; gap: .45rem;
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: .45rem;
   min-width: 0; min-height: 44px; padding: .15rem 0 .35rem;
   color: var(--dashboard-ink); background: transparent; line-height: 1.2;
-  font-size: clamp(.625rem, 2.9vw, .8rem); overflow-wrap: anywhere;
+  font-size: clamp(.5625rem, 2.55vw, .8rem); overflow-wrap: anywhere;
 }
+@media (max-width: 350px) { .dashboard-guides button { font-size: .53rem; letter-spacing: -.025em; } }
 .dashboard-guides .guide-thumbnail {
   display: grid; place-items: center; width: min(85%, 3.6rem); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 30% 25%, #f5fffc, #c9e8df);
