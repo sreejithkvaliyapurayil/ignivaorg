@@ -9,6 +9,7 @@ import type { CatalogOffering } from './catalog';
 import { limits, notice, distributionScenarios, quote, remaining, structureNames } from './domain';
 import type { Offering, Order, Structure, Tier } from './domain';
 import { makeSandbox } from './sandbox';
+import './site-metrics';
 
 const main = document.querySelector<HTMLElement>('main')!;
 const androidDownload = 'https://github.com/sreejithkvaliyapurayil/ignivaorg/releases/download/irex-android-v1.0.7/I-REX_1.0.7.apk';

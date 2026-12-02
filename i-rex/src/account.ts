@@ -24,6 +24,7 @@ const config = {
 };
 export const googleConfigured = Object.values(config).every(value => typeof value === 'string' && value.length);
 const app = googleConfigured ? initializeApp(config) : undefined;
+export { app as firebaseApp };
 const auth = app ? getAuth(app) : undefined;
 const assets = app ? collection(getFirestore(app), 'irexInfrastructure') : undefined;
 
