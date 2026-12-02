@@ -11,7 +11,6 @@ import type { Offering, Order, Structure, Tier } from './domain';
 import { makeSandbox } from './sandbox';
 
 const main = document.querySelector<HTMLElement>('main')!;
-const landing = main.innerHTML;
 const androidDownload = import.meta.env.BASE_URL + 'downloads/I-REX_1.0.3.apk';
 const gateway = makeSandbox(localStorage);
 const money = (amount: number) => new Intl.NumberFormat('en-IN', {
@@ -499,22 +498,67 @@ function mountNews() {
   return () => { controller.abort(); window.clearInterval(rotation); window.clearInterval(refreshTimer); };
 }
 
+const guideTopics = [
+  ['Start', '?', 'Explore the available IGNIVA properties and open a deal room to review its terms.'],
+  ['Listings', '▤', 'Each deal room shows the property, its participation structure and the applicable minimum.'],
+  ['Returns', '▥', 'The figures in the app are illustrative. Review the governing documents for the terms of an offering.'],
+  ['Ownership', '◈', 'Review the relevant agreement to understand the legal structure and participation rights.'],
+  ['Security', '✓', 'Sign in with Google and review the privacy policy to see how your data is handled.'],
+  ['Process', '→', 'Choose an asset, review the deal room and submit an enquiry when you are ready.'],
+] as const;
+
 function dashboard() {
-  const homeHero = account ? `<section class="investment-home"><div>
-    <h1>${investmentHeadline}</h1>
-    <p>${investmentCaption}</p><a class="button" href="#market">Explore assets ↗</a></div>
-    ${propertyIllustration}</section>` : landing;
-  main.innerHTML = homeHero + `<div class="home-links">
-    <a href="#market"><span aria-hidden="true">▦</span>Assets</a>
-    <a href="#portfolio"><span aria-hidden="true">◫</span>Portfolio</a>
-    <a href="#news"><span aria-hidden="true">≋</span>AI &amp; Robotics</a>
-    <a href="#sandbox"><span aria-hidden="true">▷</span>Demo mode</a></div>
-    <section><div class="dashboard-heading"><h2>AI &amp; Robotics News</h2><a class="text-link" href="#news">All headlines ↗</a></div>
-    ${ticker}</section>
-    <section><div class="dashboard-heading"><h2>Assets</h2><a class="text-link" href="#market">View all ↗</a></div>
-    ${risk}<div class="cards dashboard-cards">${assetCards()}</div></section>
-    <section class="section-head"><p class="eyebrow">THE NAME</p><h2>I-REX</h2>
-    <div class="derivation"><div><strong>I</strong> <span>Igniva</span></div><div><strong>RE</strong> <span>Real Estate</span></div><div><strong>X</strong> <span>Exchange</span></div></div></section>`;
+  main.innerHTML = `<div class="reference-dashboard">
+    <section class="dashboard-guides" aria-label="Investment guides">
+      ${guideTopics.map(([label, icon], index) => `<button type="button" data-guide="${index}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}
+    </section>
+    <section class="dashboard-section">
+      <div class="dashboard-heading"><h2>Recently viewed</h2></div>
+      <div class="dashboard-recent" data-recent></div>
+    </section>
+    <section class="dashboard-section recently-added">
+      <div class="dashboard-heading"><h2>Newly added properties</h2><a href="#market">See all ↗</a></div>
+      <div class="dashboard-properties">${offerings.map(card).join('')}</div>
+    </section>
+    <section class="dashboard-section"><h2>Ownership &amp; security</h2>${risk}
+      <a class="text-link" href="#terms">View terms and conditions</a>
+    </section>
+    <section class="dashboard-section dashboard-help"><h2>Need help investing?</h2>
+      <div class="panel"><strong>Talk to the IGNIVA team</strong><p>Ask about a property or how participation works.</p>
+      <a class="button" href="mailto:info@ignivagroup.com">Contact the team</a></div>
+    </section>
+    <section class="dashboard-section dashboard-social"><div><h2>Follow us on Instagram</h2><p>See the latest from IGNIVA Tech Island.</p></div>
+      <a class="button" href="https://www.instagram.com/igniva_techisland/" target="_blank" rel="noopener noreferrer">Follow</a>
+    </section>
+    <section class="dashboard-section"><div class="dashboard-heading"><h2>In the news</h2><a class="text-link" href="#news">See all ↗</a></div>
+      ${ticker}
+    </section>
+    <dialog class="guide-story" aria-labelledby="guide-title"><form method="dialog"><button aria-label="Close guide">×</button></form>
+      <h2 id="guide-title"></h2><p data-guide-copy></p>
+      <div class="guide-controls"><button type="button" data-guide-previous>Previous</button><button type="button" data-guide-next>Next</button></div>
+    </dialog>
+  </div>`;
+  const recent = (localStorage.getItem('irex-recent-deals') ?? '').split(',')
+    .map(id => offerings.find(offer => offer.id === id)).filter(offer => offer !== undefined);
+  main.querySelector('[data-recent]')!.innerHTML = recent.length
+    ? recent.map(offer => `<a href="#deal/${offer.id}">${offer.name}</a>`).join('')
+    : '<p>Properties you open will appear here.</p>';
+
+  const story = main.querySelector<HTMLDialogElement>('.guide-story')!;
+  let selected = 0;
+  function showGuide(index: number) {
+    selected = (index + guideTopics.length) % guideTopics.length;
+    story.querySelector('#guide-title')!.textContent = guideTopics[selected][0];
+    story.querySelector('[data-guide-copy]')!.textContent = guideTopics[selected][2];
+  }
+  main.querySelectorAll<HTMLButtonElement>('[data-guide]').forEach(button => {
+    button.addEventListener('click', () => {
+      showGuide(Number(button.dataset.guide));
+      story.showModal();
+    });
+  });
+  story.querySelector('[data-guide-previous]')!.addEventListener('click', () => showGuide(selected - 1));
+  story.querySelector('[data-guide-next]')!.addEventListener('click', () => showGuide(selected + 1));
   disposeNews = mountNews();
 }
 
@@ -549,7 +593,11 @@ function render() {
       </ol><a class="text-link" href="#home">Back to I-REX</a></section>`;
   }
   else if (page === 'market') marketplace();
-  else if (page === 'deal' && offerings.some(offer => offer.id === id)) deal(findOffering(id));
+  else if (page === 'deal' && offerings.some(offer => offer.id === id)) {
+    const recent = (localStorage.getItem('irex-recent-deals') ?? '').split(',');
+    localStorage.setItem('irex-recent-deals', [id, ...recent.filter(item => item && item !== id)].slice(0, 4).join(','));
+    deal(findOffering(id));
+  }
   else if (page === 'portfolio') portfolio();
   else if (page === 'sandbox') settings();
   else if (page === 'account') accountView();

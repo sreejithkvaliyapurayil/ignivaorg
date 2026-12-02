@@ -192,3 +192,22 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 
 .card[data-offering="logistics"] > img { object-position: 81% center; }
 .card img[src$="/4in-bazaar.jpeg"] { object-position: center 24%; }
+
+.reference-dashboard { background: #fff; color: #131a18; padding-bottom: 1.5rem; }
+.reference-dashboard h2 { font: 700 1rem/1.3 system-ui, sans-serif; margin: 0 0 .65rem; }
+.reference-dashboard .dashboard-heading { align-items: baseline; }
+.dashboard-guides, .dashboard-properties, .dashboard-recent { display: flex; gap: .75rem; overflow-x: auto; padding: .35rem .15rem .75rem; scroll-snap-type: x proximity; }
+.dashboard-guides button { flex: 0 0 3.6rem; display: grid; justify-items: center; gap: .35rem; padding: 0; color: #182520; background: transparent; font-size: .72rem; }
+.dashboard-guides button span { display: grid; place-items: center; background: #e2f2ed; border: 1px solid #528c80; border-radius: 50%; width: 2.75rem; height: 2.75rem; color: #195e53; font-size: 1.15rem; }
+.dashboard-section { padding: 1rem .75rem; border-bottom: 1px solid #edf0ee; }
+.recently-added { background: #f9f6eb; }
+.dashboard-properties .card { flex: 0 0 min(82%, 19rem); scroll-snap-align: start; }
+.dashboard-recent a { flex: 0 0 auto; padding: .7rem; border: 1px solid #e3ebe6; border-radius: .65rem; }
+.dashboard-recent p { margin: 0; }
+.dashboard-help .panel, .dashboard-social { background: #edf7f3; }
+.dashboard-social { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.guide-story { width: min(90vw, 28rem); min-height: min(70dvh, 34rem); padding: 1.5rem; border: 0; border-radius: 1.25rem; color: #172a25; background: #edf7f3; }
+.guide-story::backdrop { background: #000b; }
+.guide-story form { text-align: right; }
+.guide-story h2 { margin-top: 2rem; font-size: 1.65rem; }
+.guide-controls { display: flex; gap: 1rem; }
