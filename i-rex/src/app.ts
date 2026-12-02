@@ -527,7 +527,7 @@ const regions = [
 function regionalBaskets(selected?: string) {
   const region = regions.find(item => item.id === selected);
   if (!region) {
-    return regions.map(item => `<a class="regional-tile" href="#baskets/${item.id}"><span class="regional-icon" aria-hidden="true">⌖</span><strong>${item.name} Basket</strong><span class="regional-arrow" aria-hidden="true">↗</span></a>`).join('');
+    return regions.map(item => `<a class="regional-tile" href="#baskets/${item.id}"><img src="${asset('map-' + item.id + '.svg')}" alt=""><small>${offerings.length} properties</small><strong>${item.name} Basket</strong></a>`).join('');
   }
   const map = 'https://www.openstreetmap.org/export/embed.html?bbox=' + region.bounds.join('%2C') + '&amp;layer=mapnik';
   return `<section class="dashboard-section"><h1>${region.name} Basket</h1>
@@ -578,8 +578,12 @@ function dashboard() {
           <a class="button" href="https://wa.me/?text=Explore%20I-REX%3A%20https%3A%2F%2Fwww.ignivagroup.com%2Fi-rex%2F" target="_blank" rel="noopener noreferrer">Share I-REX</a></article>
       </div>
     </section>
-    <section class="dashboard-section"><div class="dashboard-heading"><h2>Curated baskets</h2><a href="#baskets">See all ↗</a></div>
-      <div class="regional-grid">${regionalBaskets()}</div>
+    <section class="dashboard-section"><h2>Curated baskets</h2><p class="section-note">Discover properties by region.</p>
+      <div class="regional-grid">${regionalBaskets()}<a class="regional-tile regional-all" href="#baskets"><small>${regions.length} baskets</small><strong>See all ↗</strong></a></div>
+    </section>
+    <section class="dashboard-section"><div class="dashboard-heading"><h2>Limited time opportunities</h2><a href="#market">See all ↗</a></div>
+      <p class="section-note">Currently open for allocation enquiries</p>
+      <div class="opportunity-list">${offerings.map(offer => `<a href="#deal/${offer.id}"><img src="${asset(offer.image)}" alt="" loading="lazy"><span><strong>${offer.name}</strong><small>${offer.location}</small></span><span><small>Illustrative annual yield</small><b>${yieldLabel(offer)}</b></span></a>`).join('')}</div>
     </section>
     <section class="dashboard-section"><div class="dashboard-heading"><h2>In the news</h2><a class="text-link" href="#news">See all ↗</a></div>
       ${ticker}
