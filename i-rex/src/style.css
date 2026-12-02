@@ -198,7 +198,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 .reference-dashboard .dashboard-heading { align-items: baseline; }
 .dashboard-guides, .dashboard-properties, .dashboard-recent { display: flex; gap: .75rem; overflow-x: auto; padding: .35rem .15rem .75rem; scroll-snap-type: x proximity; }
 .dashboard-guides button { flex: 0 0 3.6rem; display: grid; justify-items: center; gap: .35rem; padding: 0; color: #182520; background: transparent; font-size: .72rem; }
-.dashboard-guides button span { display: grid; place-items: center; background: #e2f2ed; border: 1px solid #528c80; border-radius: 50%; width: 2.75rem; height: 2.75rem; color: #195e53; font-size: 1.15rem; }
+.dashboard-guides .guide-thumbnail { display: grid; place-items: center; background: #e2f2ed; border: 1px solid #528c80; border-radius: 50%; width: 2.75rem; height: 2.75rem; color: #195e53; font-size: 1.15rem; }
 .dashboard-section { padding: 1rem .75rem; border-bottom: 1px solid #edf0ee; }
 .recently-added { background: #f9f6eb; }
 .dashboard-properties .card { flex: 0 0 min(82%, 19rem); scroll-snap-align: start; }
@@ -211,3 +211,19 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 .guide-story form { text-align: right; }
 .guide-story h2 { margin-top: 2rem; font-size: 1.65rem; }
 .guide-controls { display: flex; gap: 1rem; }
+
+.dashboard-guides { padding-top: .55rem; }
+.dashboard-guides .guide-thumbnail {
+  width: 3.15rem; height: 3.15rem;
+  background: radial-gradient(circle at 30% 25%, #f5fffc, #c9e8df);
+  border-color: #569486; box-shadow: inset 0 0 0 3px #fafefc, 0 2px 5px #144c3526;
+}
+.guide-thumbnail > span { animation: guide-float 1.5s ease-in-out 3; }
+.dashboard-guides button:nth-child(even) .guide-thumbnail > span { animation-delay: .25s; }
+.dashboard-guides button:focus-visible { outline: 2px solid #075b54; outline-offset: 2px; border-radius: .5rem; }
+@keyframes guide-float { 50% { transform: translateY(-3px) scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .guide-thumbnail > span { animation: none; } }
+.guide-video { margin-block: .75rem; background: #fff; border-radius: .75rem; overflow: hidden; }
+.guide-video iframe { display: block; width: 100%; height: min(52dvh, 520px); border: 0; }
+.guide-controls { flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.guide-controls button[aria-pressed="true"] { outline: 2px solid #075b54; outline-offset: 2px; }
