@@ -11,7 +11,7 @@ import type { Offering, Order, Structure, Tier } from './domain';
 import { makeSandbox } from './sandbox';
 
 const main = document.querySelector<HTMLElement>('main')!;
-const androidDownload = import.meta.env.BASE_URL + 'downloads/I-REX_1.0.3.apk';
+const androidDownload = import.meta.env.BASE_URL + 'downloads/I-REX_1.0.4.apk';
 const gateway = makeSandbox(localStorage);
 const money = (amount: number) => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 0,
@@ -333,7 +333,7 @@ function entry() {
     <button class="entry-primary" id="google-in" ${googleConfigured ? '' : 'disabled'}>Continue with Google</button>
     ${googleConfigured ? '' : '<p class="entry-note">Google sign-in is awaiting setup.</p>'}
     <p id="account-status" role="status"></p>
-    <div><a class="entry-secondary" href="${androidDownload}" download>Download Android APK (1.0.3)</a></div>
+    <div><a class="entry-secondary" href="${androidDownload}" download>Download Android APK (1.0.4)</a></div>
     <div><a class="entry-secondary" href="#iphone">Download for iPhone Users</a></div>
     </section><p class="entry-footer">An IGNIVA platform for exploring commercial infrastructure.</p>`;
   bindAccountButtons();
