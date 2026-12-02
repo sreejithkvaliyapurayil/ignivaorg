@@ -537,16 +537,19 @@ function regionalBaskets(selected?: string) {
     <a href="#baskets">See all baskets</a></section>`;
 }
 
-function circularProperties() {
-  const photos = [
-    ...offerings.map(offer => ({ name: offer.name, photo: asset(offer.image), id: offer.id })),
-    ...allotted.map(([name, photo]) => ({ name, photo: new URL(photo, 'https://www.ignivagroup.com/assets/').href, id: '' })),
-  ];
-  return photos.map(({ name, photo, id }) => {
-    const contents = `<img src="${photo}" alt="" loading="lazy"><strong>${name}</strong>`;
-    return id ? `<a class="property-tile" href="#deal/${id}">${contents}</a>`
-      : `<div class="property-tile">${contents}<span class="pill">Allotted</span></div>`;
-  }).join('');
+function featuredProperties() {
+  const open = offerings.map(offer => `<a class="property-tile" href="#deal/${offer.id}">
+    <div class="property-tile-summary"><img src="${asset(offer.image)}" alt="" loading="lazy">
+      <div><strong>${offer.name}</strong><small>${offer.location}</small></div>
+    </div>
+    <dl class="property-tile-metrics">${metric('Minimum allocation', money(offer.minimum))}${metric('Illustrative annual yield', yieldLabel(offer))}</dl>
+  </a>`);
+  const closed = allotted.map(([name, photo]) => `<article class="property-tile">
+    <div class="property-tile-summary"><img src="${new URL(photo, 'https://www.ignivagroup.com/assets/').href}" alt="" loading="lazy">
+      <div><strong>${name}</strong><small>Allotted</small></div>
+    </div>
+  </article>`);
+  return [...open, ...closed].join('');
 }
 
 function dashboard() {
@@ -560,7 +563,7 @@ function dashboard() {
     </section>
     <section class="dashboard-section recently-added">
       <div class="dashboard-heading"><h2>Newly added properties</h2><a href="#market">See all ↗</a></div>
-      <div class="dashboard-properties">${circularProperties()}</div>
+      <div class="dashboard-properties">${featuredProperties()}</div>
     </section>
     <section class="dashboard-section"><h2>Ownership &amp; security</h2>${risk}
       <a class="text-link" href="#terms">View terms and conditions</a>
