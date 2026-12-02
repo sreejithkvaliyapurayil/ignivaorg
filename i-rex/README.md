@@ -121,3 +121,13 @@ first launches following an upgrade where Analytics can detect the upgrade.
 Older app versions without the SDK and installs that have never launched
 cannot be measured retroactively. Download and launch totals are aggregate
 and cannot be matched per person.
+
+### Website visits and iPhone guide taps
+
+In the I-REX Google Analytics property's Web stream, look for
+`irex_site_open` (one event per page load) and `iphone_install_link_click`
+(one event per activation of the iPhone install guide link). To verify live
+activity, use **Reports → Realtime → Event count by Event name**. Historical
+event counts appear in **Reports → Engagement → Events**. The guide tap shows
+interest in the iPhone installation instructions. Adding I-REX to the Home
+Screen is a separate action outside this measurement.
